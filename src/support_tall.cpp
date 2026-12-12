@@ -827,7 +827,8 @@ static int varsel_fbs_r2C(const Eigen::Ref<const Eigen::MatrixXd>& S,
                           int& cardinality,
                           double& criterion_value,
                           VectorXd& weights_out,
-                          double& vexp_out)
+                          double& vexp_out,
+                          int fixed_card)
 {
   int p = S.cols();
   double target = (stop_criterion == 0) ? alpha : alpha * target_cvexp;
@@ -844,8 +845,14 @@ static int varsel_fbs_r2C(const Eigen::Ref<const Eigen::MatrixXd>& S,
     VectorXd vt = VectorXd::Zero(p);
     bool reached = false;
 
-    if (criterion_value >= target && cardinality >= mincard)
+    // with fixed_card > 0 forward selection stops when fixed_card
+    // variables have entered; target and mincard are not used. The caller
+    // guarantees fixed_card >= mincard and selection_method == 0.
+    if (fixed_card > 0) {
+      reached = (cardinality >= fixed_card);
+    } else if (criterion_value >= target && cardinality >= mincard) {
       reached = true;
+    }
 
     // greedy forward
     while (!reached) {
@@ -903,8 +910,13 @@ static int varsel_fbs_r2C(const Eigen::Ref<const Eigen::MatrixXd>& S,
       deflate_selected(S_work, si_work, status, chosen, p);
       cardinality++;
 
-      if (criterion_value >= target && cardinality >= mincard)
+      // stop at the fixed cardinality when requested
+      if (fixed_card > 0) {
+        if (cardinality >= fixed_card)
+          reached = true;
+      } else if (criterion_value >= target && cardinality >= mincard) {
         reached = true;
+      }
 
       // stepwise backward cleanup
       if (selection_method == 2 && reached) {
@@ -1246,7 +1258,8 @@ int varsel_fbsC(const Eigen::Ref<const Eigen::MatrixXd>& S,
                      double rank_tol,
                      bool PMSPC, // false
                      double epsPMSPC,//1e-5
-                     int maxiterPMSPC) //100
+                     int maxiterPMSPC, //100
+                     int fixed_card) // 0 = stop by alpha
 {
   const int p = S.cols();
   (void) ntrim;
@@ -1260,7 +1273,8 @@ int varsel_fbsC(const Eigen::Ref<const Eigen::MatrixXd>& S,
                           rank_tol, mincard, stop_criterion,
                           M, target_cvexp, prev_cvexp, exact_cvexp, comp_number, B,
                           PMSPC, epsPMSPC, maxiterPMSPC,
-                          indices, cardinality, criterion_value, weights_out, vexp_out);
+                          indices, cardinality, criterion_value, weights_out, vexp_out,
+                          fixed_card);
   }
 
   if (selection_method == 0) {

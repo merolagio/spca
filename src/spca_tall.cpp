@@ -128,6 +128,12 @@ static void validate_lsspca_inputs(const Eigen::Ref<const Eigen::MatrixXd>& S,
 // maxiterPMPC: Maximum number of PC power-method iterations.
 // maxiterPMS: Maximum number of sparse-weight power-method iterations.
 // rank_tol: Singularity tolerance for deflated covariance diagonals.
+// fixed_card_in: Optional integer vector with one cardinality for each
+//   component (length ncomps; 0 = stop by alpha for that component). A
+//   component with fixed cardinality k takes the first k variables of the
+//   forward selection path and alpha is not used for it. Allowed only with
+//   selection_method = 0, without fixed indices for the same component, and
+//   with k between the component's minimum cardinality and p.
 //
 // Variable-selection combinations
 // selection_method  stop_criterion  Algorithm
@@ -161,7 +167,8 @@ static void validate_lsspca_inputs(const Eigen::Ref<const Eigen::MatrixXd>& S,
               bool PMPC = false, bool PMS = false,
               double epsPMPC = 1E-5, double epsPMS = 1E-7,
               int maxiterPMPC = 100, int maxiterPMS = 200,
-              double rank_tol = 0.0){
+              double rank_tol = 0.0,
+              Rcpp::Nullable<Rcpp::IntegerVector> fixed_card_in = R_NilValue){
    int p = S.cols();
 
    // =====================================================================
@@ -236,6 +243,22 @@ static void validate_lsspca_inputs(const Eigen::Ref<const Eigen::MatrixXd>& S,
      indvec = clean_indvec.head(clean_offset);
    }
 
+   // fixed cardinalities, one for each component (0 = stop by alpha)
+   VectorXi fixed_card = VectorXi::Zero(ncomps);
+   if (fixed_card_in.isNotNull()) {
+     fixed_card = Rcpp::as<VectorXi>(fixed_card_in.get());
+     if (fixed_card.size() != ncomps)
+       Rcpp::stop("fixed_card_in must have one entry for each component");
+     if ((fixed_card.array() < 0).any() || (fixed_card.array() > p).any())
+       Rcpp::stop("fixed_card_in entries must be between 0 and p");
+     if ((fixed_card.array() > 0).any() && selection_method != 0)
+       Rcpp::stop("fixed cardinality is available only for forward selection");
+     for (int i = 0; i < ncomps; i++) {
+       if (fixed_card(i) > 0 && fixed_indices(i))
+         Rcpp::stop("fixed_card_in and fixed indices cannot both be given for a component");
+     }
+   }
+
    // expand method vector to length ncomps
    if (method.size() < ncomps) {
      int oldsize = method.size();
@@ -261,6 +284,9 @@ static void validate_lsspca_inputs(const Eigen::Ref<const Eigen::MatrixXd>& S,
      } else {
        mincard_vec(i) = 1;
      }
+     // a fixed cardinality cannot be below the minimum for the component
+     if (fixed_card(i) > 0 && fixed_card(i) < mincard_vec(i))
+       Rcpp::stop("fixed cardinality for uncorrelated components cannot be smaller than the component's order");
    }
 
    // =====================================================================
@@ -420,7 +446,8 @@ static void validate_lsspca_inputs(const Eigen::Ref<const Eigen::MatrixXd>& S,
            mincard_vec(j),
            M_varsel, prev_cvexp_j, j, B_varsel,
            1, -1,  // ntrim, reducetrim (unused, kept for varsel_fbsC signature)
-           rank_tol, PMS, epsPMS, maxiterPMS);
+           rank_tol, PMS, epsPMS, maxiterPMS,
+           fixed_card(j)); // 0 = stop by alpha
 
          // when selection_method == 3 (intensive forward CVEXP),
          // weights and eigval are computed during selection

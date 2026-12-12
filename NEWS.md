@@ -15,6 +15,8 @@
    `mp_qqplot()` methods
 - `scree_plot()` warns and `mp_qqplot()` stops when a `pca` object holds
    only the leading eigenvalues
+- Added optional `fixed_cardinality` to `spca()` for forward selection with
+  a common or component-specific number of variables. The default is unchanged.
 - data matrices: covariance computed as X'X/(n - 1); `eigenvalues` and
    `tot_var` are now on the covariance/correlation scale
 - spca() returns lists with weights and indices in the order they were selected

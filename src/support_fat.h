@@ -93,8 +93,7 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
                  bool exact_cvexp,
                  bool PM,
                  double epsPM = 1e-5,
-                 int maxiterPM = 100);
-
-
+                 int maxiterPM = 100,
+                 int fixed_card = 0); // 0 = stop by alpha; > 0 = stop at fixed_card
   
   #endif

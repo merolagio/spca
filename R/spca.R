@@ -35,6 +35,7 @@
 #' @param pm_varsel A logical scalar or \code{NULL}.
 #' @param eps_pm_varsel A positive numeric scalar or \code{NULL}.
 #' @param maxiter_pm_varsel A positive integer scalar or \code{NULL}.
+#' @param fixed_cardinality Optional number of selected variables per component.
 #'
 #' @return Invisibly returns \code{TRUE} if all inputs are valid; otherwise,
 #'   throws an error.
@@ -58,7 +59,8 @@ validate_spca_inputs =
            maxiter_pm_weights,
            pm_varsel,
            eps_pm_varsel,
-           maxiter_pm_varsel) {
+           maxiter_pm_varsel,
+           fixed_cardinality = NULL) {
     
     validate_no_na(
     alpha = alpha,
@@ -77,7 +79,8 @@ validate_spca_inputs =
     maxiter_pm_weights = maxiter_pm_weights,
     pm_varsel = pm_varsel,
     eps_pm_varsel = eps_pm_varsel,
-    maxiter_pm_varsel = maxiter_pm_varsel
+    maxiter_pm_varsel = maxiter_pm_varsel,
+    fixed_cardinality = fixed_cardinality
   )
   
   validate_booleans_or_null(
@@ -238,6 +241,20 @@ validate_spca_inputs =
       stop("maxiter_pm_varsel must be NULL or a positive integer scalar", call. = FALSE)
   }
   
+  if (!is.null(fixed_cardinality)) {
+    if (!is.numeric(fixed_cardinality) || !is.null(dim(fixed_cardinality)) ||
+        !length(fixed_cardinality) || any(!is.finite(fixed_cardinality)) ||
+        any(fixed_cardinality != floor(fixed_cardinality)) ||
+        any(fixed_cardinality < 1))
+      stop("fixed_cardinality must contain positive integers", call. = FALSE)
+    if (any(fixed_cardinality > p))
+      stop("fixed_cardinality cannot exceed the number of variables", call. = FALSE)
+    if (length(fixed_cardinality) > 1L &&
+        (is.null(n_comps) || length(fixed_cardinality) != n_comps))
+      stop("A vector fixed_cardinality requires one value per component and explicit n_comps",
+           call. = FALSE)
+  }
+
   invisible(TRUE)
 }
 
@@ -255,7 +272,8 @@ validate_spca_inputs =
 #'   \code{ncomp_by_cvexp} is used to determine the number of components. At
 #'   least one of \code{n_comps} and \code{ncomp_by_cvexp} must be supplied.
 #' @param alpha A numeric scalar in \eqn{(0, 1]} (default \code{0.95}). Target
-#'   retained proportion used by variable selection.
+#'   retained proportion used by variable selection. Ignored for stopping
+#'   when \code{fixed_cardinality} is supplied.
 #' @param ncomp_by_cvexp A numeric scalar in \eqn{(0, 1]} or \code{NULL}
 #'   (default \code{NULL}). If \code{n_comps = NULL}, components are computed
 #'   until cumulative variance explained reaches this value.
@@ -310,6 +328,11 @@ validate_spca_inputs =
 #'   eigendecomposition is always used.
 #' @param eps_pm_varsel Ignored; kept for backward compatibility.
 #' @param maxiter_pm_varsel Ignored; kept for backward compatibility.
+#' @param fixed_cardinality Optional number of variables to select per
+#'   component. The default \code{NULL} uses the usual stopping criterion.
+#'   Supply one positive integer for all components or a vector of positive
+#'   integers, one per component in extraction order. A vector requires
+#'   an explicit \code{n_comps}.
 #'
 #' @details Lists indices and weights_list are paired in selection order (retained entry order for forward-stepwise selection). Backward elimination uses original variable order; fixed supports preserve the supplied order. The weights matrix always uses original variable order.
 #'
@@ -338,6 +361,18 @@ validate_spca_inputs =
 #' Intensive forward CVEXP selection \cr
 #' }
 #'
+#' Use \code{fixed_cardinality} to compare methods at equal sparsity or
+#' to impose a variable budget. For each component, forward selection stops
+#' after selecting the requested number of variables instead of stopping
+#' at \code{alpha}. The algorithm still chooses the variables. To specify
+#' which variables to use, supply \code{fixed_index_list} instead.
+#'
+#' Fixed cardinalities require \code{var_selection = "fwd"} and
+#' \code{intensive = FALSE}. A component cannot have both fixed indices
+#' and a fixed cardinality. The upper limit is the number of variables
+#' for the tall backend and \eqn{n-1} for the fat backend. For uSPCA,
+#' component \eqn{j} requires at least \eqn{j} variables.
+#'
 #' The fat backend currently supports regression-based forward variable
 #' selection only: \code{var_selection = "f"} and \code{intensive = FALSE}.
 #' Other combinations generate an error.
@@ -356,6 +391,9 @@ validate_spca_inputs =
 #' #uncorrelated components and subsets determined using CVEXP as stopping rule
 #' ho_uspca = spca(holzinger, n_comps = 4, method = "uspca", 
 #'                 objective = "cvexp")
+#' # Select four variables per component, or set a separate budget for each.
+#' ho_equal = spca(holzinger, n_comps = 3, fixed_cardinality = 4)
+#' ho_sizes = spca(holzinger, n_comps = 3, fixed_cardinality = c(2, 4, 6))
 #' #fix indices for components 1 and 3 and select them for component 2
 #' ho_fixed = spca(holzinger, n_comps = 3,
 #'                 fixed_index_list = list(c(1, 2), NULL, c(2, 4, 6)))
@@ -379,7 +417,8 @@ spca = function(M,
                 maxiter_pm_weights = 1000,
                 pm_varsel = TRUE,
                 eps_pm_varsel = 1e-4,
-                maxiter_pm_varsel = 500) {
+                maxiter_pm_varsel = 500,
+                fixed_cardinality = NULL) {
   
   validate_spca_inputs(M = M,
                        alpha = alpha,
@@ -398,7 +437,8 @@ spca = function(M,
                        maxiter_pm_weights = maxiter_pm_weights,
                        pm_varsel = pm_varsel,
                        eps_pm_varsel = eps_pm_varsel,
-                       maxiter_pm_varsel = maxiter_pm_varsel)
+                       maxiter_pm_varsel = maxiter_pm_varsel,
+                       fixed_cardinality = fixed_cardinality)
   
   if (is.data.frame(M))
     M = as.matrix(M)
@@ -430,6 +470,12 @@ spca = function(M,
     }
   }
   
+  if (!is.null(fixed_cardinality)) {
+    if (var_selection != "fwd" || intensive)
+      stop("fixed_cardinality requires forward selection with intensive = FALSE",
+           call. = FALSE)
+  }
+
   var_selection_cpp = switch(var_selection, 
                              "fwd" = 0,
                              "bkw" = 1,
@@ -498,6 +544,10 @@ spca = function(M,
     ncomp_by_cvexp = 1
   }
   
+  fixed_card_cpp = NULL
+  if (!is.null(fixed_cardinality))
+    fixed_card_cpp = as.integer(rep_len(fixed_cardinality, ncomps_cpp))
+
   indvec_in = NULL
   cardvec_in = NULL
   
@@ -582,7 +632,8 @@ spca = function(M,
                      epsPMS = eps_pm_varsel,
                      maxiterPMPC = maxiter_pm_weights,
                      maxiterPMS = maxiter_pm_varsel,
-                     rank_tol = 0.0)
+                     rank_tol = 0.0,
+                     fixed_card_in = fixed_card_cpp)
   } else {
     ## TALL_MATRIX BACKEND    
     selection_method_cpp = var_selection_cpp
@@ -605,7 +656,8 @@ spca = function(M,
                     epsPMS = eps_pm_varsel,
                     maxiterPMPC = maxiter_pm_weights,
                     maxiterPMS = maxiter_pm_varsel,
-                    rank_tol = 0.0)
+                    rank_tol = 0.0,
+                    fixed_card_in = fixed_card_cpp)
   }
   
   if (fixed_n_comps && (spout$ncomps != n_comps))

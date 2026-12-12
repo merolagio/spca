@@ -22,7 +22,8 @@ spca(
   maxiter_pm_weights = 1000,
   pm_varsel = TRUE,
   eps_pm_varsel = 1e-04,
-  maxiter_pm_varsel = 500
+  maxiter_pm_varsel = 500,
+  fixed_cardinality = NULL
 )
 }
 \arguments{
@@ -36,7 +37,8 @@ as a covariance/correlation matrix and the tall backend is used. Otherwise,
 least one of \code{n_comps} and \code{ncomp_by_cvexp} must be supplied.}
 
 \item{alpha}{A numeric scalar in \eqn{(0, 1]} (default \code{0.95}). Target
-retained proportion used by variable selection.}
+retained proportion used by variable selection. Ignored for stopping
+when \code{fixed_cardinality} is supplied.}
 
 \item{ncomp_by_cvexp}{A numeric scalar in \eqn{(0, 1]} or \code{NULL}
 (default \code{NULL}). If \code{n_comps = NULL}, components are computed
@@ -106,6 +108,12 @@ eigendecomposition is always used.}
 \item{eps_pm_varsel}{Ignored; kept for backward compatibility.}
 
 \item{maxiter_pm_varsel}{Ignored; kept for backward compatibility.}
+
+\item{fixed_cardinality}{Optional number of variables to select per
+component. The default \code{NULL} uses the usual stopping criterion.
+Supply one positive integer for all components or a vector of positive
+integers, one per component in extraction order. A vector requires
+an explicit \code{n_comps}.}
 }
 \value{
 An object of class \code{spca}.
@@ -142,6 +150,18 @@ CVEXP stopping \cr
 Intensive forward CVEXP selection \cr
 }
 
+Use \code{fixed_cardinality} to compare methods at equal sparsity or
+to impose a variable budget. For each component, forward selection stops
+after selecting the requested number of variables instead of stopping
+at \code{alpha}. The algorithm still chooses the variables. To specify
+which variables to use, supply \code{fixed_index_list} instead.
+
+Fixed cardinalities require \code{var_selection = "fwd"} and
+\code{intensive = FALSE}. A component cannot have both fixed indices
+and a fixed cardinality. The upper limit is the number of variables
+for the tall backend and \eqn{n-1} for the fat backend. For uSPCA,
+component \eqn{j} requires at least \eqn{j} variables.
+
 The fat backend currently supports regression-based forward variable
 selection only: \code{var_selection = "f"} and \code{intensive = FALSE}.
 Other combinations generate an error.
@@ -159,6 +179,9 @@ ho_cspca = spca(holzinger, n_comps = 4)
 #uncorrelated components and subsets determined using CVEXP as stopping rule
 ho_uspca = spca(holzinger, n_comps = 4, method = "uspca", 
                 objective = "cvexp")
+# Select four variables per component, or set a separate budget for each.
+ho_equal = spca(holzinger, n_comps = 3, fixed_cardinality = 4)
+ho_sizes = spca(holzinger, n_comps = 3, fixed_cardinality = c(2, 4, 6))
 #fix indices for components 1 and 3 and select them for component 2
 ho_fixed = spca(holzinger, n_comps = 3,
                 fixed_index_list = list(c(1, 2), NULL, c(2, 4, 6)))

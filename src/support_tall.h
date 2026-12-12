@@ -87,7 +87,8 @@ int varsel_fbsC(const Eigen::Ref<const Eigen::MatrixXd>& S,
                 double rank_tol,
                 bool PMSPC = false,
                 double epsPMSPC = 1e-5,
-                int maxiterPMSPC = 100);
+                int maxiterPMSPC = 100,
+                int fixed_card = 0); // 0 = stop by alpha; > 0 = stop at fixed_card
 
 
 #endif

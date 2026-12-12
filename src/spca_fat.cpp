@@ -109,6 +109,12 @@ static void validate_lsspcaT_inputs(const Eigen::Ref<const Eigen::MatrixXd>& X,
 // maxiterPMS: Maximum number of sparse-weight power-method iterations.
 // rank_tol: Accepted for interface consistency; currently not used by the
 //   fat variable-selection backend.
+// fixed_card_in: Optional integer vector with one cardinality for each
+//   component (length ncomps; 0 = stop by alpha for that component). A
+//   component with fixed cardinality k takes the first k variables of the
+//   forward selection path and alpha is not used for it. Not allowed together
+//   with fixed indices for the same component; k must be between the
+//   component's minimum cardinality and n - 1.
 //
 // Variable-selection combinations
 // stop_criterion  Algorithm
@@ -136,7 +142,8 @@ List lsspcaTC(const Eigen::Map<Eigen::MatrixXd>& X,
               bool PMPC = false, bool PMS = false,
               double epsPMPC = 1E-5, double epsPMS = 1E-7,
               int maxiterPMPC = 300, int maxiterPMS = 200,
-              double rank_tol = 0.0)
+              double rank_tol = 0.0,
+              Rcpp::Nullable<Rcpp::IntegerVector> fixed_card_in = R_NilValue)
 {
   const int n = X.rows();
   const int p = X.cols();
@@ -206,6 +213,20 @@ List lsspcaTC(const Eigen::Map<Eigen::MatrixXd>& X,
     indvec = clean_indvec.head(clean_offset);
   }
 
+  // fixed cardinalities, one for each component (0 = stop by alpha)
+  VectorXi fixed_card = VectorXi::Zero(ncomps);
+  if (fixed_card_in.isNotNull()) {
+    fixed_card = Rcpp::as<VectorXi>(fixed_card_in.get());
+    if (fixed_card.size() != ncomps)
+      Rcpp::stop("fixed_card_in must have one entry for each component");
+    if ((fixed_card.array() < 0).any() || (fixed_card.array() > n - 1).any())
+      Rcpp::stop("fixed_card_in entries must be between 0 and n - 1 for fat matrices");
+    for (int i = 0; i < ncomps; i++) {
+      if (fixed_card(i) > 0 && fixed_indices(i))
+        Rcpp::stop("fixed_card_in and fixed indices cannot both be given for a component");
+    }
+  }
+
   if (method.size() < ncomps) {
     const int oldsize = method.size();
     Rcpp::CharacterVector newmethod(ncomps);
@@ -221,6 +242,9 @@ List lsspcaTC(const Eigen::Map<Eigen::MatrixXd>& X,
       Rcpp::stop("method entries must be one of 'u', 'c', or 'p'");
     mincard_vec(i) = (mi == "u") ? (i + 1) : 1;
     if (fixed_indices(i) && mi == "u" && cardvec(i) < i + 1)
+      Rcpp::stop("fixed cardinality for uSPCA cannot be smaller than the component order");
+    // same check for the cardinality fixed by fixed_card_in
+    if (fixed_card(i) > 0 && fixed_card(i) < mincard_vec(i))
       Rcpp::stop("fixed cardinality for uSPCA cannot be smaller than the component order");
   }
 
@@ -361,7 +385,8 @@ List lsspcaTC(const Eigen::Map<Eigen::MatrixXd>& X,
                                a, indj, cardt,
                                vexp_sel, cvexp_sel, r2_sel,
                                scores, j, exact_cvexp,
-                               PMS, epsPMS, maxiterPMS);
+                               PMS, epsPMS, maxiterPMS,
+                               fixed_card(j)); // 0 = stop by alpha
         if (sel_fail)
           Rcpp::warning(("comp " + std::to_string(j + 1) + ": selection target not reached").c_str());
       }

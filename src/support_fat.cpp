@@ -495,7 +495,8 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
                   bool exact_cvexp,
                   bool PM,
                   double epsPM, // 1e-5,
-                  int maxiterPM) //100
+                  int maxiterPM, //100
+                  int fixed_card) // 0 = stop by alpha; > 0 = stop at fixed_card
 {
   const int p = X.cols();
   
@@ -593,8 +594,12 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
   else
     cur_cvexp = oldcvexp + eigval;
   
-  if ((stop_rule == 0 && cur_r2 >= alpha && mincard <= 1) ||
-      (stop_rule == 1 && cur_cvexp >= alpha * maxcvexp && mincard <= 1)) {
+  // with fixed_card > 0 the selection stops at fixed_card variables
+  // (alpha and mincard are not used); the caller guarantees fixed_card >= mincard
+  if ((fixed_card > 0 && fixed_card <= 1) ||
+      (fixed_card == 0 && stop_rule == 0 && cur_r2 >= alpha && mincard <= 1) ||
+      (fixed_card == 0 && stop_rule == 1 && cur_cvexp >= alpha * maxcvexp &&
+       mincard <= 1)) {
     cvexp = cur_cvexp;
     r2 = (stop_rule == 0) ? cur_r2 : compute_r2_subset_T(X, u, indSorted, cardt);
     // A single selected index is already in selection order.
@@ -667,9 +672,12 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       if (cur_r2 < 0.0) cur_r2 = 0.0;
       if (cur_r2 > 1.0) cur_r2 = 1.0;
       
-      if (cardt >= mincard && cur_r2 >= alpha)
+      if (fixed_card > 0) {
+        if (cardt >= fixed_card)
+          stopSelect = true;
+      } else if (cardt >= mincard && cur_r2 >= alpha)
         stopSelect = true;
-      else if (cardt == p)
+      if (cardt == p)
         stopSelect = true;
       
     } else {
@@ -693,9 +701,12 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       
       vexp = eigval;
       
-      if (cardt >= mincard && cur_cvexp >= alpha * maxcvexp)
+      if (fixed_card > 0) {
+        if (cardt >= fixed_card)
+          stopSelect = true;
+      } else if (cardt >= mincard && cur_cvexp >= alpha * maxcvexp)
         stopSelect = true;
-      else if (cardt == p)
+      if (cardt == p)
         stopSelect = true;
     }
   }
@@ -732,5 +743,8 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       indSorted.data(), indSorted.data() + cardt, ind(i)) - indSorted.data());
     a(i) = sorted_weights(pos);
   }
+  // with a fixed cardinality, failure means that fewer variables were found
+  if (fixed_card > 0)
+    return (cardt < fixed_card);
   return (stop_rule == 0) ? (r2 < alpha) : (cur_cvexp < alpha * maxcvexp);
 }
