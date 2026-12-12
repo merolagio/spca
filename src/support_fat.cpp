@@ -450,7 +450,7 @@ static void cspcaTQ(const Eigen::Ref<const Eigen::MatrixXd>& X,
 }
 
 
-// Variable selection for fat matrices — R wrapper for testing.
+// Variable selection for fat matrices.
 //
 // Tests forward T-based variable selection on the first component. When
 // stop_rule = 0, screening is based on partial \eqn{r^2} and the target is
