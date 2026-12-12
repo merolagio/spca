@@ -10,7 +10,7 @@
 #' @importFrom ggplot2 facet_wrap facet_grid vars labs
 #' @importFrom ggplot2 annotate coord_polar coord_flip rel expansion 
 #' @importFrom utils modifyList
-#' @importFrom stats cor na.omit lm
+#' @importFrom stats na.omit lm
 #' @importFrom rlang .data 
 #' @noRd
 NULL

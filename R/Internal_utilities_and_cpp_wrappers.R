@@ -478,20 +478,23 @@ standardize_data = function(M, center = TRUE, scale = TRUE){
   scaleC(M, center, scale)
 }
 
-#' Compute a Correlation Matrix Without Extra Copying
+#' Compute correlations or second moments using blockwise centering
 #'
-#' @param X A numeric matrix or data frame.
-#' @param center A logical value (default \code{TRUE}). Currently accepted for
-#'   compatibility.
-#' @param scale A logical value (default \code{TRUE}). Currently accepted for
-#'   compatibility.
+#' @param X A numeric matrix or data frame with at least two rows.
+#' @param center If TRUE, subtract the column means.
+#' @param scale If TRUE, normalize the result to unit diagonal.
 #'
-#' @return A numeric correlation matrix.
+#' @return Pearson correlations by default. With \code{scale = FALSE},
+#'   return the sample covariance matrix if centered, or the uncentered
+#'   cross-product divided by \code{nrow(X) - 1} otherwise. Scaling without
+#'   centering gives cosine similarities.
 #' @noRd
 cor_nocopy = function(X, center = TRUE, scale = TRUE){
-  if(is.data.frame((x)))
+  if (is.data.frame(X))
     X = as.matrix(X)
-  corC(X)
+  if (is.integer(X))
+    storage.mode(X) = "double"
+  corC(X, center = center, scale = scale)
 }
 
 #' Check Matrix Symmetry Using Rcpp

@@ -296,18 +296,20 @@ validate_spca_inputs =
 #' @param scale_data A logical value (default \code{FALSE}). If \code{TRUE},
 #'   scale data-matrix columns before fitting. Ignored when \code{M} is treated
 #'   as a covariance/correlation matrix.
-#' @param pm_weights A logical value (default \code{FALSE}). If \code{TRUE}, use
-#'   the power method for PC and sparse-weight eigenvectors.
-#' @param eps_pm_weights A positive numeric scalar (default \code{1e-4}).
-#'   Convergence tolerance for \code{pm_weights}.
-#' @param maxiter_pm_weights A positive integer scalar (default \code{1000}).
-#'   Maximum number of iterations for \code{pm_weights}.
-#' @param pm_varsel A logical value (default \code{FALSE}). If \code{TRUE}, use
-#'   the power method inside variable selection.
-#' @param eps_pm_varsel A positive numeric scalar (default \code{1e-4}).
-#'   Convergence tolerance for \code{pm_varsel}.
-#' @param maxiter_pm_varsel A positive integer scalar (default \code{500}).
-#'   Maximum number of iterations for \code{pm_varsel}.
+#' @param pm_weights A logical value (default \code{TRUE}). If \code{TRUE},
+#'   compute the leading eigenvectors of the (deflated) covariance matrix
+#'   with the Spectra truncated eigensolver. If \code{FALSE}, use a full dense
+#'   eigendecomposition.
+#' @param eps_pm_weights Ignored; kept for backward compatibility. Spectra
+#'   uses a fixed tolerance of \code{1e-10}.
+#' @param maxiter_pm_weights Ignored; kept for backward compatibility.
+#' @param pm_varsel A logical value (default \code{TRUE}). If \code{TRUE},
+#'   the generalized eigenproblems inside variable selection are solved with
+#'   Spectra for subsets of 25 or more variables and with a dense
+#'   eigendecomposition for smaller subsets. If \code{FALSE}, a dense
+#'   eigendecomposition is always used.
+#' @param eps_pm_varsel Ignored; kept for backward compatibility.
+#' @param maxiter_pm_varsel Ignored; kept for backward compatibility.
 #'
 #' @details Lists indices and weights_list are paired in selection order (retained entry order for forward-stepwise selection). Backward elimination uses original variable order; fixed supports preserve the supplied order. The weights matrix always uses original variable order.
 #'
@@ -372,10 +374,10 @@ spca = function(M,
                 fixed_index_list = NULL,
                 center_data = FALSE,
                 scale_data = FALSE,
-                pm_weights = FALSE,
+                pm_weights = TRUE,
                 eps_pm_weights = 1e-4,
                 maxiter_pm_weights = 1000,
-                pm_varsel = FALSE,
+                pm_varsel = TRUE,
                 eps_pm_varsel = 1e-4,
                 maxiter_pm_varsel = 500) {
   
@@ -551,16 +553,21 @@ spca = function(M,
     }
     if (center_data || scale_data) {
       M = standardize_data(M, center_data, scale_data)
-      
+
     }
+    if (n < 2)
+      stop("a data matrix needs at least two rows", call. = FALSE)
+    # covariance (correlation if scaled) matrix: X'X / (n - 1)
     if(!use_fat_backend)
-      S = ata(M)
-  } else 
+      S = ata(M) / (n - 1)
+  } else
     if(!use_fat_backend){
       S = M
     }
   if (use_fat_backend) {
-    spout = lsspcaTC(X = M,
+    # the fat backend works with X X'; passing X / sqrt(n - 1) gives
+    # X X' / (n - 1). The scores are rescaled to X a below.
+    spout = lsspcaTC(X = M / sqrt(n - 1),
                      ncomps = n_comps,
                      stop_criterion = objective_cpp,
                      exact_cvexp = FALSE,
@@ -692,7 +699,7 @@ spca = function(M,
              indices = spout$ind
   )
   if (use_fat_backend) {
-    out$scores = spout$scores
+    out$scores = spout$scores * sqrt(n - 1)
     out$parameters = parameters
     #    out$cpp_time_wall = spout$Time_wall
     out$time_wall = sum(spout$Time_wall)

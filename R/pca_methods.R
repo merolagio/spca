@@ -94,16 +94,23 @@ change_sign.pca = function(object, ...) {
 #' This diagnostic relies on Marchenko--Pastur theory for the null
 #' eigenvalue distribution of a (possibly high-dimensional) sample
 #' covariance matrix, and is therefore only meaningful for objects of
-#' class `"pca"` (i.e. objects returned by [pca()]). It does not apply
+#' class `"eigvals"` (returned by [eigvals()]) and `"pca"` (returned by
+#' [pca()]). It does not apply
 #' to sparse fits returned by [spca()] (class `"spca"`), for which the
 #' reference distribution does not hold; no method is defined for that
 #' class, so calling it on such an object raises the standard
 #' "no applicable method" error rather than producing a plot.
 #'
-#' @param pca_fit An object of class `"pca"`, as returned by [pca()].
+#' The qq-plot needs all eigenvalues. A `"pca"` object computed with the
+#' Spectra solver (`pca(..., pm = TRUE)` with fewer components than the
+#' rank) contains only the leading eigenvalues, and an error is raised.
+#'
+#' @param pca_fit An object of class `"eigvals"`, as returned by
+#'   [eigvals()], or of class `"pca"`, as returned by [pca()].
 #' @param n_vars An integer scalar or `NULL` (default `NULL`). Number of
 #'   variables. If `NULL`,
-#'   obtain it from the number of rows of `pca_fit$weights`.
+#'   obtain it from `pca_fit$n_vars` for `"eigvals"` objects or from the
+#'   number of rows of `pca_fit$weights` for `"pca"` objects.
 #' @param n_obs An integer scalar or `NULL` (default `NULL`). Number of
 #'   observations. If `NULL`,
 #'   obtain it from `pca_fit$n_obs`.
@@ -173,28 +180,68 @@ mp_qqplot.pca = function(
   if (!is.pca(pca_fit))
     stop("pca_fit must be a valid pca object", call. = FALSE)
 
-  eigenvalues = pca_fit$eigenvalues
-
-  if (!is.numeric(eigenvalues) || !is.null(dim(eigenvalues)) ||
-      length(eigenvalues) < 1L || anyNA(eigenvalues)) {
-    stop("`pca_fit$eigenvalues` must be a numeric vector without missing values.",
+  if (length(pca_fit$eigenvalues) < pca_full_rank(pca_fit))
+    stop("pca_fit contains only the leading eigenvalues, so the qq-plot cannot
+         be produced. Refit with pca(..., pm = FALSE) or use eigvals().",
          call. = FALSE)
-  }
 
   if (is.null(n_vars))
     n_vars = nrow(.get_spca_weights(pca_fit))
 
-  if (is.null(n_vars) || length(n_vars) != 1L || !is.numeric(n_vars) ||
-      !is.finite(n_vars) || n_vars < 1|| n_vars != floor(n_vars))
-stop("n_vars must be a positive integer.", call. = FALSE)
-  
-
   if (is.null(n_obs))
     n_obs = pca_fit$n_obs
 
+  mp_qqplot_values(
+    eigenvalues = pca_fit$eigenvalues, n_vars = n_vars, n_obs = n_obs,
+    gamma = gamma, cor = cor, common_var = common_var, n_plot = n_plot,
+    n_fitline = n_fitline, addtitle = addtitle, show_plot = show_plot,
+    return_plot = return_plot, what = "pca_fit")
+}
+
+#' Number of Eigenvalues of a Complete PCA Spectrum
+#'
+#' The rank used by `pca()`: the number of variables, or one less than the
+#' number of observations if smaller.
+#'
+#' @param pca_fit An object of class `"pca"`.
+#' @return An integer scalar.
+#' @noRd
+pca_full_rank = function(pca_fit) {
+  p = nrow(.get_spca_weights(pca_fit))
+  if (is.null(pca_fit$n_obs))
+    return(p)
+  min(p, pca_fit$n_obs - 1)
+}
+
+#' Wachter qq-plot From a Vector of Eigenvalues
+#'
+#' Shared engine of the `mp_qqplot()` methods.
+#'
+#' @param eigenvalues A numeric vector of eigenvalues in decreasing order.
+#' @param what A character scalar. Name of the object used in error
+#'   messages.
+#' @inheritParams mp_qqplot
+#' @return See [mp_qqplot()].
+#' @noRd
+mp_qqplot_values = function(
+    eigenvalues, n_vars, n_obs, gamma = NULL, cor = TRUE,
+    common_var = NULL, n_plot = NULL, n_fitline = NULL, addtitle = TRUE,
+    show_plot = TRUE, return_plot = FALSE, what = "pca_fit") {
+
+  if (!is.numeric(eigenvalues) || !is.null(dim(eigenvalues)) ||
+      length(eigenvalues) < 1L || anyNA(eigenvalues)) {
+    stop(paste0("`", what, "$eigenvalues` must be a numeric vector without ",
+                "missing values."),
+         call. = FALSE)
+  }
+
+  if (is.null(n_vars) || length(n_vars) != 1L || !is.numeric(n_vars) ||
+      !is.finite(n_vars) || n_vars < 1|| n_vars != floor(n_vars))
+stop("n_vars must be a positive integer.", call. = FALSE)
+
   if (is.null(n_obs)) {
     stop(
-      paste0("The number of observations is unavailable in `pca_fit`. ",
+      paste0("The number of observations is unavailable in `", what, "`. ",
              "Supply `n_obs` to produce a Wachter qq-plot."),
       call. = FALSE
     )
@@ -296,13 +343,19 @@ stop("n_vars must be a positive integer.", call. = FALSE)
 #'
 #' Plot the leading eigenvalues of a fitted PCA against component order.
 #'
-#' This diagnostic applies only to objects of class `"pca"` (i.e. objects
-#' returned by [pca()]). It does not apply to sparse fits returned by
+#' This diagnostic applies only to objects of class `"eigvals"` (returned
+#' by [eigvals()]) and `"pca"` (returned by [pca()]). It does not apply to
+#' sparse fits returned by
 #' [spca()] (class `"spca"`); no method is defined for that class, so
 #' calling it on such an object raises the standard "no applicable
 #' method" error rather than producing a plot.
 #'
-#' @param pca_fit An object of class `"pca"`, as returned by [pca()].
+#' A `"pca"` object computed with the Spectra solver (`pca(..., pm = TRUE)`
+#' with fewer components than the rank) contains only the leading
+#' eigenvalues; these are plotted with a warning.
+#'
+#' @param pca_fit An object of class `"eigvals"`, as returned by
+#'   [eigvals()], or of class `"pca"`, as returned by [pca()].
 #' @param n_plot An integer scalar or `NULL` (default `NULL`). Number of
 #'   leading eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
 #' @param ylab A character scalar (default `"eigenvalues"`). Y-axis label.
@@ -337,13 +390,35 @@ scree_plot.pca = function(
   
   if (!is.pca(pca_fit))
     stop("pca_fit must be a valid pca object", call. = FALSE)
-  
-  eigenvalues = pca_fit$eigenvalues
+
+  if (length(pca_fit$eigenvalues) < pca_full_rank(pca_fit))
+    warning("pca_fit contains only the leading eigenvalues; the screeplot
+            shows only these. Use pca(..., pm = FALSE) or eigvals() for all
+            eigenvalues.", call. = FALSE)
+
+  scree_plot_values(eigenvalues = pca_fit$eigenvalues, n_plot = n_plot,
+                    ylab = ylab, addtitle = addtitle, show_plot = show_plot,
+                    return_plot = return_plot, what = "pca_fit")
+}
+
+#' Screeplot From a Vector of Eigenvalues
+#'
+#' Shared engine of the `scree_plot()` methods.
+#'
+#' @param eigenvalues A numeric vector of eigenvalues in decreasing order.
+#' @param what A character scalar. Name of the object used in error
+#'   messages.
+#' @inheritParams scree_plot
+#' @return See [scree_plot()].
+#' @noRd
+scree_plot_values = function(
+    eigenvalues, n_plot = NULL, ylab = "eigenvalues", addtitle = TRUE,
+    show_plot = TRUE, return_plot = FALSE, what = "pca_fit") {
 
   if (!is.numeric(eigenvalues) || !is.null(dim(eigenvalues)) ||
       length(eigenvalues) < 1L || anyNA(eigenvalues)) {
-    stop("`pca_fit$eigenvalues` must be a numeric vector without missing 
-         values.",
+    stop(paste0("`", what, "$eigenvalues` must be a numeric vector without ",
+                "missing values."),
          call. = FALSE)
   }
 

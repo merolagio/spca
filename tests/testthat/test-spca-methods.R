@@ -162,3 +162,19 @@ test_that("show_correlations() handles abbreviated types and missing fields", {
     "not available"
   )
 })
+
+test_that("change_sign() aligns negative correlations and respects explicit indices", {
+  fit = spca(make_tall_data(), n_comps = 2)
+  # Set a known sign pattern independently of solver sign conventions.
+  fit$cor_with_pc = c(-0.8, 0.7)
+  aligned = change_sign(fit)
+  expect_equal(aligned, change_sign(fit, 1))
+  expect_equal(aligned$cor_with_pc, c(0.8, 0.7))
+  expect_identical(change_sign(aligned), aligned)
+  expect_identical(change_sign(fit, NULL), aligned)
+  expect_equal(change_sign(fit, 2)$cor_with_pc, c(-0.8, -0.7))
+
+  fit$cor_with_pc = NULL
+  expect_error(change_sign(fit), "cor_with_pc")
+  expect_equal(change_sign(fit, 1)$weights[, 1], -fit$weights[, 1])
+})

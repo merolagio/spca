@@ -81,13 +81,17 @@ Other spca:
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
+\code{\link{eigvals}()},
 \code{\link{is.pca}()},
-\code{\link{mp_qqplot}()},
+\code{\link{mp_qqplot.eigvals}()},
 \code{\link{pca}()},
+\code{\link{plot.eigvals}()},
+\code{\link{print.eigvals}()},
 \code{\link{print.pca}()},
-\code{\link{scree_plot}()},
+\code{\link{scree_plot.eigvals}()},
 \code{\link{show_weights}()},
 \code{\link{spca_screeplot}()},
+\code{\link{summary.eigvals}()},
 \code{\link{wachter_qqplot}()}
 }
 \concept{pca}

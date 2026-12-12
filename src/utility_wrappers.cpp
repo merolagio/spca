@@ -130,13 +130,44 @@ Eigen::MatrixXd corC(const Eigen::Map<Eigen::MatrixXd>& X,
                      bool center = true,
                      bool scale = true) {
   try {
-    
-    Eigen::MatrixXd M = X;
-    if(scale || center)
-      M = scaleC(X, center, scale);
-    
-    
-    return M.transpose() * M;
+    const Eigen::Index n = X.rows(), p = X.cols();
+    if (n < 2 || p == 0)
+      Rcpp::stop("X must have at least two rows and one column");
+    if (!X.allFinite())
+      Rcpp::stop("X must contain only finite values");
+
+    // Accumulate one triangle, centering at most 512 rows at a time.
+    Eigen::MatrixXd S = Eigen::MatrixXd::Zero(p, p);
+    if (center) {
+      const Eigen::Index rows = 512;
+      Eigen::RowVectorXd mu = X.colwise().mean();
+      // Keep constant columns exactly zero after centering, even if the
+      // computed mean differs from the repeated value by rounding.
+      for (Eigen::Index j = 0; j < p; ++j) {
+        if ((X.col(j).array() == X(0, j)).all()) mu(j) = X(0, j);
+      }
+      Eigen::MatrixXd B(std::min(rows, n), p);
+      for (Eigen::Index i = 0; i < n; i += rows) {
+        const Eigen::Index size = std::min(rows, n - i);
+        B.topRows(size) = X.middleRows(i, size).rowwise() - mu;
+        S.selfadjointView<Eigen::Lower>().rankUpdate(B.topRows(size).transpose());
+      }
+    } else {
+      S.selfadjointView<Eigen::Lower>().rankUpdate(X.transpose());
+    }
+    S.triangularView<Eigen::StrictlyUpper>() = S.transpose();
+    S /= static_cast<double>(n - 1);
+    if (!S.allFinite())
+      Rcpp::stop("Non-finite cross-products");
+    if (scale) {
+      if ((S.diagonal().array() <= 0.0).any())
+        Rcpp::stop("At least one column has zero norm after preprocessing");
+      const Eigen::ArrayXd sd = S.diagonal().array().sqrt();
+      S.array().rowwise() /= sd.transpose();
+      S.array().colwise() /= sd;
+      S.diagonal().setOnes();
+    }
+    return S;
   }
   catch (std::exception& ex) {
     Rcpp::stop("corC failed: " + std::string(ex.what()));

@@ -87,3 +87,31 @@ test_that("new_spca() rejects inconsistent inputs", {
 })
 
 
+
+test_that("compare_spca() resolves labels in single-component comparisons", {
+  X = make_tall_data()
+  fits = list(C = spca(X, n_comps = 2), U = spca(X, n_comps = 2, method = "uspca"))
+  labels = function(objects, methods_names = NULL, short = FALSE) {
+    out = compare_spca(objects, n_comps = 1, methods_names = methods_names,
+                       col_short_names = short, plot_weights = FALSE,
+                       print_tables = FALSE, return_tables = TRUE)
+    colnames(out$summary)
+  }
+  expect_identical(labels(fits), c("C1.C", "C1.U"))
+  expect_identical(labels(fits, c("A", "B")), c("C1.A", "C1.B"))
+  expect_identical(labels(unname(fits)), c("C1.M1", "C1.M2"))
+  expect_identical(labels(fits, short = TRUE), c("C1.M1", "C1.M2"))
+  names(fits)[2] = ""
+  expect_identical(labels(fits), c("C1.C", "C1.M2"))
+})
+
+test_that("compare_spca() separates equal groups at the variable boundaries", {
+  fit = spca(make_tall_data(), n_comps = 2)
+  pl = compare_spca(list(A = fit, B = fit), variable_groups = rep(letters[1:4], each = 2),
+                    only_nonzero = FALSE, show_plot = FALSE, return_plot = TRUE,
+                    print_tables = FALSE)
+  expect_identical(levels(pl$data$method), c("A", "B"))
+  layers = ggplot2::ggplot_build(pl)$data
+  cuts = unlist(lapply(layers, function(layer) layer$xintercept), use.names = FALSE)
+  expect_equal(sort(unique(as.numeric(cuts))), c(2.5, 4.5, 6.5))
+})

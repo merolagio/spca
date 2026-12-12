@@ -26,7 +26,13 @@ matrix. It returns a \link{spca_object} of class \code{spca}.
 \item \code{\link[=pca]{pca()}} Computes PCA solutions from a data or covariance/correlation
 matrix. It returns a \link{spca_object} inheriting from classes \code{spca_pca}
 and \code{spca}.
+\item \code{\link[=eigvals]{eigvals()}} Computes all eigenvalues of the covariance/correlation matrix
+with the variance explained, a scree plot and a Wachter qq-plot. It
+returns an object of class \code{eigvals}.
 }
+
+Leading eigenvectors are computed with the Spectra library (through the
+RSpectra headers); a dense eigendecomposition remains available.
 
 \strong{Methods}
 \itemize{

@@ -77,8 +77,12 @@ PMnEigenpairs <- function(M, ncomps, fat_matrix = FALSE, epsPM = 1e-5, maxiterPM
     .Call(`_spca_PMnEigenpairs`, M, ncomps, fat_matrix, epsPM, maxiterPM)
 }
 
-pcaC <- function(M, ncomps, data_matrix = TRUE, fat_matrix = FALSE, PM = FALSE, epsPM = 1e-5, maxiterPM = 100L) {
+pcaC <- function(M, ncomps, data_matrix = TRUE, fat_matrix = FALSE, PM = TRUE, epsPM = 1e-5, maxiterPM = 100L) {
     .Call(`_spca_pcaC`, M, ncomps, data_matrix, fat_matrix, PM, epsPM, maxiterPM)
+}
+
+eigvalsC <- function(M, data_matrix = TRUE) {
+    .Call(`_spca_eigvalsC`, M, data_matrix)
 }
 
 lsspcaTC <- function(X, ncomps = 0L, stop_criterion = 0L, exact_cvexp = FALSE, alpha = 0.95, ncompbycvexp = 0.95, method = as.character( c("c")), indvec_in = NULL, cardvec_in = NULL, PMPC = FALSE, PMS = FALSE, epsPMPC = 1E-5, epsPMS = 1E-7, maxiterPMPC = 300L, maxiterPMS = 200L, rank_tol = 0.0) {

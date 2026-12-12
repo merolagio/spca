@@ -20,6 +20,12 @@
 #' * [pca()] Computes PCA solutions from a data or covariance/correlation
 #'   matrix. It returns a \link{spca_object} inheriting from classes `spca_pca`
 #'   and `spca`.
+#' * [eigvals()] Computes all eigenvalues of the covariance/correlation matrix
+#'   with the variance explained, a scree plot and a Wachter qq-plot. It
+#'   returns an object of class `eigvals`.
+#'
+#' Leading eigenvectors are computed with the Spectra library (through the
+#'  RSpectra headers); a dense eigendecomposition remains available.
 #'
 #' \strong{Methods}
 #' * [print()], [summary()], and [plot()] inspect and display `spca` objects.

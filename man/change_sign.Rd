@@ -6,9 +6,9 @@
 \alias{change_sign.pca}
 \title{Change Component Signs in a \code{pca} or \code{spca} Object}
 \usage{
-change_sign(object, index_to_change, spca_obj = NULL)
+change_sign(object, index_to_change = NULL, spca_obj = NULL)
 
-\method{change_sign}{spca}(object, index_to_change, spca_obj = NULL)
+\method{change_sign}{spca}(object, index_to_change = NULL, spca_obj = NULL)
 
 \method{change_sign}{pca}(object, ...)
 }
@@ -16,7 +16,10 @@ change_sign(object, index_to_change, spca_obj = NULL)
 \item{object}{An object of class \code{pca} or \code{spca}.}
 
 \item{index_to_change}{An integer vector of component indices whose signs
-should be changed.}
+should be reversed. By default, \code{NULL} selects components with
+negative entries in \code{object$cor_with_pc}. Automatic selection
+requires this element and leaves the object unchanged if no entry
+is negative. Explicit indices override automatic selection.}
 
 \item{spca_obj}{Deprecated alias for \code{object} (default \code{NULL}).
 Supply only one of \code{object} and \code{spca_obj}. Using the old
@@ -28,7 +31,8 @@ argument name issues a warning.}
 The modified object, preserving its classes.
 }
 \description{
-Change the signs of selected Weights in a fitted object.
+Align component signs with the corresponding principal components or
+reverse the signs of explicitly selected components.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -39,7 +43,10 @@ Change the signs of selected Weights in a fitted object.
 data(holzinger)
 ho_cspca = spca(holzinger, n_comps = 4)
 show_correlations(ho_cspca) 
-# In applications we would change only the fourth set of weights
+# Align all components with their corresponding PCs.
+ho_aligned = change_sign(ho_cspca)
+ho_aligned$cor_with_pc
+# Alternatively, reverse components 2 and 4 regardless of correlation.
 ho_changed = change_sign(ho_cspca, index_to_change = c(2, 4))
 is.spca(ho_changed)
 show_weights(ho_cspca, cols = 2)
@@ -65,14 +72,18 @@ Other spca:
 
 Other pca: 
 \code{\link{aggregate_by_group}()},
+\code{\link{eigvals}()},
 \code{\link{is.pca}()},
-\code{\link{mp_qqplot}()},
+\code{\link{mp_qqplot.eigvals}()},
 \code{\link{pca}()},
+\code{\link{plot.eigvals}()},
+\code{\link{print.eigvals}()},
 \code{\link{print.pca}()},
-\code{\link{scree_plot}()},
+\code{\link{scree_plot.eigvals}()},
 \code{\link{show_correlations}()},
 \code{\link{show_weights}()},
 \code{\link{spca_screeplot}()},
+\code{\link{summary.eigvals}()},
 \code{\link{wachter_qqplot}()}
 }
 \concept{pca}

@@ -16,7 +16,7 @@ pca(
   neigen_toplot = NULL,
   cor = TRUE,
   common_var = NULL,
-  pm = FALSE,
+  pm = TRUE,
   eps_pm = 1e-04,
   maxiter_pm = 1000
 )
@@ -64,20 +64,27 @@ Marchenko--Pastur quantiles.}
 qq-plot. Required when \code{qq_plot = TRUE} and \code{cor = FALSE}.
 When \code{cor = TRUE}, the reference variance is set to 1.}
 
-\item{pm}{A logical value (default \code{FALSE}). If \code{TRUE}, compute
-the requested eigenpairs by power method and rank-one deflation.}
+\item{pm}{A logical value (default \code{TRUE}). If \code{TRUE}, compute
+only the \code{n_comps} leading eigenpairs with the Spectra truncated
+eigensolver. For a data matrix the cross product is never formed. A
+full dense eigendecomposition is used instead when \code{n_comps} is at
+least half the number of variables (or observations, for the fat
+backend), or when this number is smaller than 25. If \code{FALSE},
+always use a full dense eigendecomposition.}
 
-\item{eps_pm}{A positive numeric scalar (default \code{1e-4}). Convergence
-tolerance for the power method.}
+\item{eps_pm}{Ignored; kept for backward compatibility. Spectra uses a
+fixed tolerance of \code{1e-10}.}
 
-\item{maxiter_pm}{A positive integer scalar (default \code{1000}). Maximum
-number of power-method iterations.}
+\item{maxiter_pm}{Ignored; kept for backward compatibility.}
 }
 \value{
 An \code{pca_object} which is the same as an \code{\link{spca_object}} with an additional \code{eigenvalues} vector
-containing the eigenvalues up to the rank used by the selected
-backend and \code{n_obs} stores the number of observations, if a data
-matrix is passed, or NULL.
+containing the eigenvalues of the covariance (or correlation) matrix and
+\code{n_obs} stores the number of observations, if a data
+matrix is passed, or NULL. When the Spectra solver is used,
+\code{eigenvalues} contains only the \code{n_comps} leading eigenvalues;
+otherwise it contains the eigenvalues up to the rank used by the selected
+backend.
 }
 \description{
 Compute a principal component analysis (PCA) and return the result as an
@@ -86,30 +93,42 @@ Compute a principal component analysis (PCA) and return the result as an
 \details{
 \code{n_comps} controls how many components are retained in the
 returned object.
+For a data matrix \eqn{X} (centred, and scaled if requested), the
+eigenvalues are those of the covariance matrix \eqn{X'X/(n - 1)}, or of
+the correlation matrix if the data are scaled.
 The tall backend computes PCA from the covariance or
 correlation matrix, so passing this saves its computation from the data
 matrix. If a covariance or correlation matrix is passed, the scores
 cannot be computed and are returned as \code{NULL}.
 The fat backend computes PCA in row space and converts the retained
 eigenvectors back to variable weights.
+
+The scree plot and the Wachter qq-plot need all eigenvalues. When only the
+leading eigenvalues are available, the scree plot shows them with a
+warning and the qq-plot is skipped with a warning. Use \code{pm = FALSE}
+or \code{\link{eigvals}()} to obtain all eigenvalues.
 }
 \examples{
 data(holzinger)
 ho_pca = pca(holzinger, n_comps = 4, screeplot = TRUE,
-             n_obs = 144, qq_plot = TRUE)
+             n_obs = 144, qq_plot = TRUE, pm = FALSE)
 summary(ho_pca)
 }
 \seealso{
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
+\code{\link{eigvals}()},
 \code{\link{is.pca}()},
-\code{\link{mp_qqplot}()},
+\code{\link{mp_qqplot.eigvals}()},
+\code{\link{plot.eigvals}()},
+\code{\link{print.eigvals}()},
 \code{\link{print.pca}()},
-\code{\link{scree_plot}()},
+\code{\link{scree_plot.eigvals}()},
 \code{\link{show_correlations}()},
 \code{\link{show_weights}()},
 \code{\link{spca_screeplot}()},
+\code{\link{summary.eigvals}()},
 \code{\link{wachter_qqplot}()}
 }
 \concept{pca}

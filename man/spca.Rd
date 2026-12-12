@@ -17,10 +17,10 @@ spca(
   fixed_index_list = NULL,
   center_data = FALSE,
   scale_data = FALSE,
-  pm_weights = FALSE,
+  pm_weights = TRUE,
   eps_pm_weights = 1e-04,
   maxiter_pm_weights = 1000,
-  pm_varsel = FALSE,
+  pm_varsel = TRUE,
   eps_pm_varsel = 1e-04,
   maxiter_pm_varsel = 500
 )
@@ -87,23 +87,25 @@ as a covariance/correlation matrix.}
 scale data-matrix columns before fitting. Ignored when \code{M} is treated
 as a covariance/correlation matrix.}
 
-\item{pm_weights}{A logical value (default \code{FALSE}). If \code{TRUE}, use
-the power method for PC and sparse-weight eigenvectors.}
+\item{pm_weights}{A logical value (default \code{TRUE}). If \code{TRUE},
+compute the leading eigenvectors of the (deflated) covariance matrix
+with the Spectra truncated eigensolver. If \code{FALSE}, use a full dense
+eigendecomposition.}
 
-\item{eps_pm_weights}{A positive numeric scalar (default \code{1e-4}).
-Convergence tolerance for \code{pm_weights}.}
+\item{eps_pm_weights}{Ignored; kept for backward compatibility. Spectra
+uses a fixed tolerance of \code{1e-10}.}
 
-\item{maxiter_pm_weights}{A positive integer scalar (default \code{1000}).
-Maximum number of iterations for \code{pm_weights}.}
+\item{maxiter_pm_weights}{Ignored; kept for backward compatibility.}
 
-\item{pm_varsel}{A logical value (default \code{FALSE}). If \code{TRUE}, use
-the power method inside variable selection.}
+\item{pm_varsel}{A logical value (default \code{TRUE}). If \code{TRUE},
+the generalized eigenproblems inside variable selection are solved with
+Spectra for subsets of 25 or more variables and with a dense
+eigendecomposition for smaller subsets. If \code{FALSE}, a dense
+eigendecomposition is always used.}
 
-\item{eps_pm_varsel}{A positive numeric scalar (default \code{1e-4}).
-Convergence tolerance for \code{pm_varsel}.}
+\item{eps_pm_varsel}{Ignored; kept for backward compatibility.}
 
-\item{maxiter_pm_varsel}{A positive integer scalar (default \code{500}).
-Maximum number of iterations for \code{pm_varsel}.}
+\item{maxiter_pm_varsel}{Ignored; kept for backward compatibility.}
 }
 \value{
 An object of class \code{spca}.

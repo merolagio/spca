@@ -4,6 +4,9 @@
 #include <string>
 
 #include "support_shared.h"
+// Spectra headers are provided by RSpectra (LinkingTo: RSpectra)
+#include <Spectra/SymEigsSolver.h>
+#include <Spectra/SymGEigsSolver.h>
 
 using namespace Rcpp;
 using namespace std;
@@ -21,8 +24,7 @@ using Eigen::SelfAdjointEigenSolver;
 using Eigen::LLT;
 using Eigen::Ref;
 
-// same as Cpp_Utils_exptd_R_v2.cpp. CorCompC() but
-// takes Ref<const 
+// computes the correlation between components from S
 Eigen::MatrixXd makeCorComp_int(const Eigen::Ref<const Eigen::MatrixXd>& A,
                              const Eigen::Ref<const Eigen::MatrixXd>& S,
                              int ncomps){
@@ -251,64 +253,95 @@ Eigen::MatrixXd cor_int(const Eigen::Ref<const Eigen::MatrixXd>& X,
 }
 
 
-// Power method computes first eigvec, about 82 times faster than eigen!
-// 
+
+// =====================================================================
+// Leading eigenpairs with Spectra (replaces the power method of spca)
+//
+// eigvecPMC() and GeigvecPMC() keep their names and signatures so that
+// all callers are unchanged. They now use the Spectra (Lanczos) solvers
+// from RSpectra. Matrices smaller than SPECTRA_MIN_DIM are solved with
+// dense Eigen, which is faster at that size. If Spectra does not
+// converge, a warning is issued and the dense solver is used instead.
+// The eps and maxiter arguments are kept for backward compatibility and
+// are ignored: Spectra uses SPECTRA_TOL and SPECTRA_MAXIT.
+// =====================================================================
+
+// Number of Lanczos vectors for nev requested eigenpairs of an n x n matrix.
+int spectra_ncv(int nev, int n)
+{
+  int ncv = std::max(2 * nev + 1, 20);
+  return std::min(ncv, n);
+}
+
+// Sign convention for single eigenvectors: nonnegative sum of elements,
+// as produced by the power method started from a constant vector.
+static void orient_nonneg_sum(Eigen::VectorXd& v)
+{
+  if (v.sum() < 0.0)
+    v = -v;
+}
+
+// Leading eigenpair of a symmetric matrix.
+//
 // @param X symmetric matrix
 // @param val the largest eigenvalue (output)
-// @param eps (default 1e-5), tolerance for convergence; 
-//   int maxiter (default 100).
-// 
-// @details returns eigevc*sqrt(lambda) 
-//   because it is used for variable selection
-// 
-// @returns the eigenvector corresponding to the largest eigenvalue multiplied
-//  by the eigenvalue and the eigenvalue as `val` by reference
-// 
+// @param eps,maxiter ignored, kept for backward compatibility
+//
+// @details returns eigvec * sqrt(lambda) because it is used for variable
+//   selection. Throws if the largest eigenvalue is not positive.
+//
+// @returns the eigenvector corresponding to the largest eigenvalue
+//   multiplied by the square root of the eigenvalue, and the eigenvalue as
+//   `val` by reference
+//
 // @noRd
 Eigen::VectorXd eigvecPMC(
-    const Eigen::MatrixXd& X, 
-    double& val, 
-    double eps, // 1e-5, 
-    int maxiter) // 100)
+    const Eigen::MatrixXd& X,
+    double& val,
+    double eps,
+    int maxiter)
 {
+  (void) eps;
+  (void) maxiter;
   try {
     if (X.rows() != X.cols())
       Rcpp::stop("eigvecPMC: X must be square");
     if (X.cols() < 1)
       Rcpp::stop("eigvecPMC: X must have positive dimension");
-    if (eps <= 0.0)
-      Rcpp::stop("eigvecPMC: eps must be positive");
-    if (maxiter < 1)
-      Rcpp::stop("eigvecPMC: maxiter must be positive");
-    
+
     const int p = X.cols();
-    double sqp = sqrt(double(p));
-    Eigen::VectorXd v0 = VectorXd::Constant(p, 1.0/sqp);
-    Eigen::VectorXd v = VectorXd::Constant(p, 0.0);
-    double stp = 1.0;
-    int k = 0;
-    
-    while (stp > eps){
-      v = X * v0;
-      val = v.norm();
-      if (!std::isfinite(val) || val <= 0.0)
-        throw std::runtime_error("power method failed in eigvecPMC");
-      
-      v = v.array()/val;
-      stp = (v0.array() - v.array()).matrix().norm();
-      v0 = v;
-      k++;
-      
-      if (k % 200 == 0)
-        Rcpp::checkUserInterrupt();
-      
-      if (k > maxiter) {
-        Rcpp::warning("power method did not converge; returning last iterate");
-        break;
+    Eigen::VectorXd v;
+    bool done = false;
+
+    if (p >= SPECTRA_MIN_DIM) {
+      Spectra::DenseSymMatProd<double> op(X);
+      Spectra::SymEigsSolver<double, Spectra::LARGEST_ALGE,
+                             Spectra::DenseSymMatProd<double> >
+        eigs(&op, 1, spectra_ncv(1, p));
+      eigs.init();
+      eigs.compute(SPECTRA_MAXIT, SPECTRA_TOL, Spectra::LARGEST_ALGE);
+      if (eigs.info() == Spectra::SUCCESSFUL) {
+        val = eigs.eigenvalues()(0);
+        v = eigs.eigenvectors(1).col(0);
+        done = true;
+      } else {
+        Rcpp::warning("Spectra did not converge; using dense eigendecomposition");
       }
-    }  
-    
-    return (v.array() * sqrt(val));  
+    }
+
+    if (!done) {
+      SelfAdjointEigenSolver<MatrixXd> es(X);
+      if (es.info() != Eigen::Success)
+        throw std::runtime_error("dense eigendecomposition failed");
+      val = es.eigenvalues()(p - 1);
+      v = es.eigenvectors().col(p - 1);
+    }
+
+    if (!std::isfinite(val) || val <= 0.0)
+      throw std::runtime_error("non-positive leading eigenvalue");
+
+    orient_nonneg_sum(v);
+    return v * std::sqrt(val);
   }
   catch (std::exception& ex) {
     Rcpp::stop("eigvecPMC failed: " + std::string(ex.what()));
@@ -318,29 +351,29 @@ Eigen::VectorXd eigvecPMC(
   }
 }
 
-// GeigvecPMC: computes the first eingenpair by power method
+// GeigvecPMC: leading generalized eigenpair A v = val B v.
 // Throws on numerical breakdown.
 // cspca_varselC() catches failures from the generalized-eigen step and
 // reports them through the singular flag without crashing the search.
 // Candidate subsets can then be skipped by the calling search routine.
-// @param A and B two square matrices for generalized eigendecomposition 
-//   Av = val Bv. B must be full rank.
+// @param A and B two square matrices; B must be positive definite.
 // @param val double output with largest eigenvalue
-// @param eps (default 1e-5), tolerance for convergence;
-//  int maxiter (default 100).
-// 
-// @details throws an error if B is singular
-// 
-// @returns the eigenvector corresponding to the largest generalized eigenvalue
-//  the eigenvalue is returned by reference in val
-// 
+// @param eps,maxiter ignored, kept for backward compatibility
+//
+// @details throws an error if B is not positive definite
+//
+// @returns the unit-norm eigenvector corresponding to the largest
+//  generalized eigenvalue; the eigenvalue is returned by reference in val
+//
 // @noRd
 Eigen::VectorXd GeigvecPMC(const Eigen::MatrixXd& A,
                            const Eigen::MatrixXd& B,
                            double& val,
-                           double eps, //1e-5,
-                           int maxiter) // 100)
+                           double eps,
+                           int maxiter)
 {
+  (void) eps;
+  (void) maxiter;
   try {
     if (A.rows() != A.cols() || B.rows() != B.cols())
       Rcpp::stop("GeigvecPMC: A and B must be square");
@@ -348,52 +381,49 @@ Eigen::VectorXd GeigvecPMC(const Eigen::MatrixXd& A,
       Rcpp::stop("GeigvecPMC: A and B must have the same dimensions");
     if (B.cols() < 1)
       Rcpp::stop("GeigvecPMC: matrices must have positive dimension");
-    if (eps <= 0.0)
-      Rcpp::stop("GeigvecPMC: eps must be positive");
-    if (maxiter < 1)
-      Rcpp::stop("GeigvecPMC: maxiter must be positive");
-    
+
     const int p = B.cols();
-    const double sqp = std::sqrt(double(p));
-    
-    Eigen::LLT<Eigen::MatrixXd> llt(B);
-    if (llt.info() != Eigen::Success)
-      throw std::runtime_error("LLT failed in GeigvecPMC");
-    
-    const Eigen::MatrixXd L = llt.matrixL().solve(MatrixXd::Identity(p, p));
-    Eigen::MatrixXd M = L * A * L.transpose();
-    
-    Eigen::VectorXd v0 = VectorXd::Constant(p, 1.0 / sqp);
-    Eigen::VectorXd v = VectorXd::Zero(p);
-    double stp = 1.0;
-    int k = 0;
-    
-    while (stp > eps) {
-      v = M * v0;
-      val = v.norm();
-      if (!std::isfinite(val) || val <= 0.0)
-        throw std::runtime_error("power method failed in GeigvecPMC");
-      
-      v = (v.array() / val).matrix();
-      stp = (v0 - v).norm();
-      v0 = v;
-      ++k;
-      
-      if (k % 200 == 0)
-        Rcpp::checkUserInterrupt();
-      
-      if (k > maxiter) {
-        Rcpp::warning("power method did not converge; returning last iterate");
-        break;
+    Eigen::VectorXd v;
+    bool done = false;
+
+    if (p >= SPECTRA_MIN_DIM) {
+      Spectra::DenseSymMatProd<double> op(A);
+      Spectra::DenseCholesky<double> Bop(B);
+      if (Bop.info() != Spectra::SUCCESSFUL)
+        throw std::runtime_error("Cholesky decomposition of B failed");
+      Spectra::SymGEigsSolver<double, Spectra::LARGEST_ALGE,
+                              Spectra::DenseSymMatProd<double>,
+                              Spectra::DenseCholesky<double>,
+                              Spectra::GEIGS_CHOLESKY>
+        geigs(&op, &Bop, 1, spectra_ncv(1, p));
+      geigs.init();
+      geigs.compute(SPECTRA_MAXIT, SPECTRA_TOL, Spectra::LARGEST_ALGE);
+      if (geigs.info() == Spectra::SUCCESSFUL) {
+        val = geigs.eigenvalues()(0);
+        v = geigs.eigenvectors(1).col(0);
+        done = true;
+      } else {
+        Rcpp::warning("Spectra did not converge; using dense generalized eigendecomposition");
       }
     }
-    
-    v = L.transpose() * v;
+
+    if (!done) {
+      GeneralizedSelfAdjointEigenSolver<MatrixXd> es(A, B);
+      if (es.info() != Eigen::Success)
+        throw std::runtime_error("dense generalized eigendecomposition failed");
+      val = es.eigenvalues()(p - 1);
+      v = es.eigenvectors().col(p - 1);
+    }
+
+    if (!std::isfinite(val))
+      throw std::runtime_error("non-finite generalized eigenvalue");
+
     const double nv = v.norm();
     if (!std::isfinite(nv) || nv <= 0.0)
       throw std::runtime_error("generalized eigenvector normalization failed");
-    
+
     v /= nv;
+    orient_nonneg_sum(v);
     return v;
   }
   catch (std::exception& ex) {

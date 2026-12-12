@@ -93,19 +93,19 @@ is.spca = function(x) {
 #' @export
 new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
                     fat_matrix = NULL, pca_obj = NULL){
-  
+
   # validation   ==============
-  
+
   fun_inp = list(A = A, S = S, X = X, method_name = method_name)
   validate_no_na(arg_list = fun_inp)
-  
+
   if (is.data.frame(A))
     A = as.matrix(A)
   if (!is.matrix(A))
     stop("A must be a matrix of weights")
   if (is.data.frame(X))
     X = as.matrix(X)
-  
+
   if (!is.null(pca_obj) && !isTRUE(is.pca(pca_obj)))
     stop("pca_obj must be a valid pca object", call. = FALSE)
   if (!is.null(fat_matrix) &&
@@ -116,13 +116,13 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
     stop("fat_matrix = TRUE requires X and S = NULL", call. = FALSE)
   if (is.null(fat_matrix))
     fat_matrix = is.null(S) && is.matrix(X) && nrow(X) < ncol(X)
-  
+
   # without a PCA object, tall matrices use the covariance-matrix route
   if (!fat_matrix && is.null(pca_obj))
     return(.new_spca_dense(A, S, X, method_name))
-  
+
   # fast routes: fat matrices and/or a supplied pca object ================
-  
+
   if (!is.numeric(A) || any(!is.finite(A)) || any(dim(A) == 0L))
     stop("A must be a nonempty finite numeric matrix", call. = FALSE)
   if (!is.null(X) && (!is.matrix(X) || !is.numeric(X) || any(!is.finite(X)) ||
@@ -135,7 +135,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
     stop("method_name must be NULL or a character scalar", call. = FALSE)
   if (is.null(X) && is.null(S))
     stop("S and X cannot be both NULL", call. = FALSE)
-  
+
   norms = colSums(A^2)
   if (any(!is.finite(norms)) || any(norms <= 0))
     stop("Every weight column must have a finite positive norm", call. = FALSE)
@@ -144,7 +144,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
     A = scale_columns(A, 2)
   }
   k = ncol(A)
-  
+
   if (!is.null(pca_obj)) {
     V = pca_obj$weights
     if (is.null(V)) V = pca_obj$loadings
@@ -162,7 +162,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
         !identical(colnames(X), rownames(V)))
       stop("X and pca_obj variable names/order differ", call. = FALSE)
   }
-  
+
   # Center only when needed (relative tolerance): scores, total variance and
   # PCA references must agree, but an already centered X is not copied.
   if (!is.null(X) && is.null(S)) {
@@ -172,7 +172,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
   active = which(rowSums(A != 0) > 0L)
   Z = if (!is.null(X))
     ab(X[, active, drop = FALSE], A[active, , drop = FALSE]) else NULL
-  
+
   if (!fat_matrix) {
     if (is.null(S)) {
       # Data route: S = X'X/(n-1) is never formed. Only the n x k scores
@@ -186,7 +186,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
                             unname(pc_values), tolerance = 1e-6)))
         stop("pca_obj variances are incompatible with X; check preprocessing",
              call. = FALSE)
-      
+
       # Normalize scores for better conditioning; their span is unchanged.
       score_norms = colSums(Z^2)
       if (any(!is.finite(score_norms)) || any(score_norms <= 0))
@@ -196,7 +196,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       G = ata(B)
       if (rcond(G) <= max(dim(X)) * .Machine$double.eps)
         stop("Score columns are numerically linearly dependent", call. = FALSE)
-      
+
       # B'SB = W'W/(n-1), with W = X'B (p x k)
       W = atb(X, B)
       H = ata(W) / (nrow(X) - 1)
@@ -205,7 +205,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       # correlation of X a_j with X v_j: cov / (sd_scores * sd_pc)
       cor_pc = colSums(Z * XV) /
         sqrt((nrow(X) - 1) * colSums(Z^2) * pc_values)
-      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else cov2cor(G)
+      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else var2corC(G)
     } else {
       if (!is.matrix(S) || !is.numeric(S) || any(!is.finite(S)) ||
           !identical(dim(S), c(nrow(A), nrow(A))) ||
@@ -217,7 +217,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
         stop("diag(S) is not compatible with X", call. = FALSE)
       totv = trace_mat(S)
       pc_values = pca_obj$vexp_pc[seq_len(k)] * totv
-      
+
       # one product with S gives both SA and SV
       SAV = ab(S, cbind(A, V))
       SA = SAV[, seq_len(k), drop = FALSE]
@@ -227,7 +227,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
                             tolerance = 1e-6)))
         stop("pca_obj eigenvectors/variances are incompatible with S",
              call. = FALSE)
-      
+
       # G = A'SA, H = A'S^2A = (SA)'(SA)
       G = atb(A, SA)
       if (any(diag(G) <= 0))
@@ -236,7 +236,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       cv = .tall_cumulative_variance(G, H)
       ve = diff(c(0, cv))
       cor_pc = colSums(A * SV) / sqrt(diag(G) * pc_values)
-      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else cov2cor(G)
+      spc_cor = if (k == 1L) matrix(1, 1L, 1L) else var2corC(G)
     }
   } else {
     # fat matrix: work in observation space with K = XX'/(n-1) (n x n)
@@ -262,7 +262,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
     totv = trace_mat(K)
     if (!is.finite(totv) || totv <= 0)
       stop("X must have positive finite total variance", call. = FALSE)
-    
+
     # Normalize scores for better conditioning; their span is unchanged.
     score_norms = colSums(Z^2)
     if (any(!is.finite(score_norms)) || any(score_norms <= 0))
@@ -278,7 +278,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
     cor_pc = diag(atb(B, pc_directions))
     spc_cor = if (k == 1L) matrix(1, 1L, 1L) else makeCorScoresC(Z)
   }
-  
+
   if (!is.null(pca_obj)) {
     # pca(data) stores sums of squares; pca(covariance) stores variances.
     totals = as.numeric(pca_obj$tot_var)
@@ -289,10 +289,10 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       as.numeric(totv), as.numeric(t), tolerance = 1e-6)), logical(1))))
       stop("pca_obj total variance is incompatible with X or S", call. = FALSE)
   }
-  
+
   ind_list = lapply(seq_len(k), function(j) which(A[, j] != 0))
   weights_list = lapply(seq_len(k), function(j) A[ind_list[[j]], j])
-  
+
   # same structure and element order as the covariance-matrix route
   obj = list()
   obj$weights = A
@@ -336,52 +336,52 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
 # Covariance-matrix route of new_spca() (the former new_spca()). Internal.
 # A is a matrix, X a matrix or NULL; arguments are validated by new_spca().
 .new_spca_dense = function(A, S = NULL, X = NULL, method_name = NULL){
-  
+
   if (is.null(S)) {
     if (is.null(X))
       stop("S and X cannot be both NULL", call. = FALSE)
-    
+
     if (any(abs(colMeans(X)) > 1e-4))
       X = standardize_data(X, TRUE, FALSE)
-    
+
     S = ata(X) / (nrow(X) - 1)
   }
-  
+
   if (!is.null(X) && !is.null(S)) {
     if (ncol(X) != ncol(S))
       stop("X and S have incompatible dimensions", call. = FALSE)
-    
+
     # avoids multiplication that could be expensive
     x_var = colSums(X^2) / (nrow(X) - 1)
-    
+
     if (!isTRUE(all.equal(x_var, diag(S), check.attributes = FALSE,
                           tolerance = 1e-6)))
       stop("diag(S) is not compatible with X", call. = FALSE)
   }
-  
+
   if(!is_symmetric_fast(S))
     stop("S must be a symmetric covariance or correlation matrix")
-  
+
   # (abs() added: columns with norm < 1 were previously not rescaled)
   if (any(abs(colSums(A^2) - 1) > 1e-5)){
     message("Scaling weights to unit L2 norm")
     A = scale_columns(A, 2)
   }
-  
+
   n_comps = ncol(A)
-  
+
   # compute vexp and eigen(S)
   vexp = make_vexpSC(A, S)
-  
+
   s_ee = eigen_sym(S)
-  
+
   ind_list = apply(A, 2, function(x) which(x != 0))
-  
+
   #cor with PCs
   cor_with_pc = numeric(n_comps)
   weights_list = vector("list", n_comps)
   ind_list = vector("list", n_comps)
-  
+
   for (j in seq_len(n_comps)) {
     nonzero = (A[, j] != 0)
     weights_list[[j]] = A[nonzero, j]
@@ -397,28 +397,28 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
              A[ind_list[[j]], j]) *  s_ee$values[j]
       )
   }
-  
+
   cor_with_pc = pmax(-1, pmin(1, cor_with_pc))
-  
+
   obj = list()
   obj$weights = A
   obj$contributions = make_contributions(A)
   dimnames(obj$contributions) = dimnames(A)
   obj$n_comps = n_comps
   obj$cardinality = colSums(A != 0)
-  
+
   totv = sum(s_ee$values)
-  
+
   vexp = make_vexp(A, S)
   obj$vexp = vexp$vexp/totv
   obj$vexp_pc = s_ee$values[1:obj$n_comps]/totv
   obj$cvexp = vexp$cvexp/totv
   obj$rvexp = vexp$vexp/s_ee$values[1:n_comps]
   obj$rcvexp = vexp$cvexp/cumsum(s_ee$values[seq_len(n_comps)])
-  
+
   obj$cor_with_pc = cor_with_pc
   obj$tot_var = totv
-  
+
   obj$indices = ind_list
   obj$weights_list = weights_list
   if(!is.null(X)){
@@ -431,9 +431,9 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
   dimnames(obj$spc_cor) = list(paste0("sPC", seq_len(n_comps)),
                                paste0("sPC", seq_len(n_comps)))
   obj$method_name = method_name
-  
+
   class(obj) = c("spca", "list")
-  
+
   return(obj)
 }
 
@@ -477,20 +477,27 @@ change_loadings_sign_spca = function(spca_obj, index_to_change) {
 # change_sign=============
 #' Change Component Signs in a \code{pca} or \code{spca} Object
 #'
-#' Change the signs of selected Weights in a fitted object.
+#' Align component signs with the corresponding principal components or
+#' reverse the signs of explicitly selected components.
 #'
 #' @param object An object of class \code{pca} or \code{spca}.
 #' @param spca_obj Deprecated alias for \code{object} (default \code{NULL}).
 #'   Supply only one of \code{object} and \code{spca_obj}. Using the old
 #'   argument name issues a warning.
 #' @param index_to_change An integer vector of component indices whose signs
-#'   should be changed.
+#'   should be reversed. By default, \code{NULL} selects components with
+#'   negative entries in \code{object$cor_with_pc}. Automatic selection
+#'   requires this element and leaves the object unchanged if no entry
+#'   is negative. Explicit indices override automatic selection.
 #' @return The modified object, preserving its classes.
 #' @examples
 #' data(holzinger)
 #' ho_cspca = spca(holzinger, n_comps = 4)
 #' show_correlations(ho_cspca) 
-#' # In applications we would change only the fourth set of weights
+#' # Align all components with their corresponding PCs.
+#' ho_aligned = change_sign(ho_cspca)
+#' ho_aligned$cor_with_pc
+#' # Alternatively, reverse components 2 and 4 regardless of correlation.
 #' ho_changed = change_sign(ho_cspca, index_to_change = c(2, 4))
 #' is.spca(ho_changed)
 #' show_weights(ho_cspca, cols = 2)
@@ -499,7 +506,7 @@ change_loadings_sign_spca = function(spca_obj, index_to_change) {
 #' @family spca
 #' @family pca
 #' @export
-change_sign = function(object, index_to_change,
+change_sign = function(object, index_to_change = NULL,
     spca_obj = NULL) {
   if (!missing(spca_obj)) {
     if (!missing(object)) {
@@ -519,7 +526,7 @@ change_sign = function(object, index_to_change,
 
 #' @rdname change_sign
 #' @exportS3Method
-change_sign.spca = function(object, index_to_change,
+change_sign.spca = function(object, index_to_change = NULL,
     spca_obj = NULL) {
   if (!missing(spca_obj)) {
     if (!missing(object)) {
@@ -531,7 +538,13 @@ change_sign.spca = function(object, index_to_change,
     object = spca_obj
   }
 
-  
+  if (is.null(index_to_change)) {
+    if (is.null(object$cor_with_pc))
+      stop("the object doesn't have a cor_with_pc element", call. = FALSE)
+    index_to_change = which(object$cor_with_pc < 0)
+    if (!length(index_to_change)) return(object)
+  }
+
   if (length(index_to_change) < 1L ||
       !is.numeric(index_to_change) ||
       anyNA(index_to_change) ||
@@ -821,8 +834,17 @@ show_correlations.spca = function(
     
     if (is.null(spc_correlations)) {
       scores = object[["scores"]]
-      if (is.matrix(scores) && is.numeric(scores))
-        spc_correlations = stats::cor(scores)
+      if (is.matrix(scores) && is.numeric(scores) && nrow(scores) > 1L &&
+          ncol(scores) > 0L && !anyNA(scores)) {
+        # The score kernel computes cosines, so use centered covariance
+        # for uncentered scores and for the one-column case.
+        if (ncol(scores) > 1L && all(colMeans(scores) == 0)) {
+          spc_correlations = makeCorScoresC(scores)
+        } else {
+          spc_correlations = var2corC(stats::cov(scores))
+        }
+        diag(spc_correlations) = 1
+      }
     }
     
     if (!is.matrix(spc_correlations) || !is.numeric(spc_correlations) ||

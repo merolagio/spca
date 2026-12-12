@@ -3,6 +3,14 @@
 
 #include <RcppEigen.h>
 
+// Spectra settings shared by all truncated eigendecompositions.
+// Matrices smaller than SPECTRA_MIN_DIM are solved with dense Eigen.
+static const int SPECTRA_MIN_DIM = 25;
+static const double SPECTRA_TOL = 1e-10;
+static const int SPECTRA_MAXIT = 1000;
+
+int spectra_ncv(int nev, int n);
+
 Eigen::MatrixXd makeCorComp_int(const Eigen::Ref<const Eigen::MatrixXd>& A,
                                 const Eigen::Ref<const Eigen::MatrixXd>& S,
                                 int ncomps);
