@@ -17,6 +17,9 @@ maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lif
 Active](https://img.shields.io/badge/status-active-success.svg)](https://github.com/merolagio/spca)
 <!-- badges: end -->
 
+**Revamped version using Spectra libraries for truncated
+eigendecomposition**
+
 This package contains functions to compute, visualize and compare Least
 Squares Sparse Principal Components Analysis (LS-SPCA). Differently from
 other *conventional* SPCA methods, LS-SPCA provides a close
@@ -100,7 +103,7 @@ summary(ho_pca, cols = 10)
 #> Card     12    12    12    12    12    12    12    12    12    12
 ```
 
-<img src="man/figures/README-pca_checks-1.png" width="47%" /><img src="man/figures/README-pca_checks-2.png" width="47%" />
+<img src="man/figures/README-pca_checks-1.png" alt="" width="47%" /><img src="man/figures/README-pca_checks-2.png" alt="" width="47%" />
 
 The screeplot would call for four components while the qqplot indicates
 three. We can settle for 4 components, ucknowledging that the fourth PC
@@ -113,7 +116,7 @@ Important parameters in the `spca()` function are:
 - `alpha` which controls the minimum the minimum proportion of ;
 - `objective` sets which criterion is used to stop variable selection:
   cumulative variance explained (RCVEXP) by the sPCs, relative to that
-  explained by the corresponding PCs \[default\], or $`R^2`$ with the
+  explained by the corresponding PCs \[default\], or $R^2$ with the
   current PC;
 - `n_comps` the number of components to compute;
 - `method` the LS-SPCA method to use: “u” (for uncorrelated), “c” (for
@@ -141,30 +144,30 @@ the weights scaled to have sum of their absolute values equal to 1.
 ``` r
 ho_spca # print
 #> Percentage contributions
-#>             sPC1   sPC2   sPC3   sPC4
-#> visual     11.9%                43.9%
-#> cubes                    31.4% -21.3%
-#> flags      14.2%         23.0%       
-#> paragraph        -21.6%              
-#> sentence   19.6%        -29.7%       
-#> wordm            -22.3%              
-#> addition   12.2%  27.5% -15.9% -10.6%
-#> counting          28.6%              
-#> straight   12.3%                     
-#> deduct     13.7%               -24.3%
-#> series     16.1%                     
-#>            -----  -----  -----  -----
-#> Cvexp      38.6%  51.5%  61.4%  67.5%
+#>         sPC1   sPC2   sPC3   sPC4
+#> V1     11.9%               -43.9%
+#> V2                   31.4%  21.3%
+#> V3     14.2%         23.0%       
+#> V4           -21.6%              
+#> V5     19.6%        -29.7%       
+#> V6           -22.3%              
+#> V7     12.2%  27.5% -15.9%  10.6%
+#> V8            28.6%              
+#> V9     12.3%                     
+#> V10    13.7%                24.3%
+#> V12    16.1%                     
+#>        -----  -----  -----  -----
+#> Cvexp  38.6%  51.5%  61.4%  67.5%
 #> 
 
 summary(ho_spca, cor_with_pc = TRUE)
-#>         sPC1  sPC2  sPC3  sPC4
-#> Vexp   38.6% 12.9%  9.9%  6.1%
-#> Cvexp  38.6% 51.5% 61.4% 67.5%
-#> Rvexp  96.0% 94.5% 93.5% 95.3%
-#> Rcvexp 96.0% 95.6% 95.3% 95.3%
-#> Card       7     4     4     4
-#> r      0.978 0.946 0.925 0.762
+#>          sPC1   sPC2   sPC3   sPC4
+#> Vexp    38.6%  12.9%   9.9%   6.1%
+#> Cvexp   38.6%  51.5%  61.4%  67.5%
+#> Rvexp   96.0%  94.5%  93.5%  95.3%
+#> Rcvexp  96.0%  95.6%  95.3%  95.3%
+#> Card        7      4      4      4
+#> r       0.978  0.946  0.925 -0.762
 
 plot(ho_spca, plot_type = "bar")
 ```
@@ -176,12 +179,12 @@ plot(ho_spca, plot_type = "bar")
 #sPCs correlation
 show_correlations(ho_spca)
 #>         sPC1  sPC2  sPC3  sPC4
-#> sPC1    1.00 -0.01 -0.03 -0.02
-#> sPC2   -0.01  1.00 -0.08 -0.10
-#> sPC3   -0.03 -0.08  1.00 -0.06
-#> sPC4   -0.02 -0.10 -0.06  1.00
+#> sPC1    1.00 -0.01 -0.03  0.02
+#> sPC2   -0.01  1.00 -0.08  0.10
+#> sPC3   -0.03 -0.08  1.00  0.06
+#> sPC4    0.02  0.10  0.06  1.00
 #>        ----- ----- ----- -----
-#> sPC-PC  0.98  0.95  0.92  0.76
+#> sPC-PC  0.98  0.95  0.92 -0.76
 ```
 
 The sparse weights can be compared to the full PCA weights with
@@ -242,10 +245,10 @@ plot(ho_spca, plot_type = "bars", variable_groups = holzinger_scales, controls =
 
 aggregate_by_group(ho_spca, variable_groups = holzinger_scales)
 #>      sPC1   sPC2   sPC3   sPC4
-#> SPL 26.0%         54.4%  22.6%
+#> SPL 26.0%         54.4% -22.6%
 #> VBL 19.6% -43.9% -29.7%       
-#> SPD 24.6%  56.1% -15.9% -10.6%
-#> MTH 29.8%               -24.3%
+#> SPD 24.6%  56.1% -15.9%  10.6%
+#> MTH 29.8%                24.3%
 ```
 
 ## Comparison of two or more spca solutions
