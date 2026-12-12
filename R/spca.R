@@ -27,6 +27,8 @@
 #'   \code{NULL}. Each list element gives the fixed variable indices for the
 #'   corresponding component. A \code{NULL} or empty element requests variable
 #'   selection for that component. Indices are 1-based.
+#' @param fixed_cardinality \code{[NULL]} Optional number of selected variables
+#'   per component.
 #' @param center_data A logical scalar or \code{NULL}.
 #' @param scale_data A logical scalar or \code{NULL}.
 #' @param pm_weights A logical scalar or \code{NULL}.
@@ -35,7 +37,6 @@
 #' @param pm_varsel A logical scalar or \code{NULL}.
 #' @param eps_pm_varsel A positive numeric scalar or \code{NULL}.
 #' @param maxiter_pm_varsel A positive integer scalar or \code{NULL}.
-#' @param fixed_cardinality Optional number of selected variables per component.
 #'
 #' @return Invisibly returns \code{TRUE} if all inputs are valid; otherwise,
 #'   throws an error.
@@ -52,6 +53,7 @@ validate_spca_inputs =
            intensive,
            fat_matrix,
            fixed_index_list,
+           fixed_cardinality = NULL,
            center_data,
            scale_data,
            pm_weights,
@@ -59,8 +61,7 @@ validate_spca_inputs =
            maxiter_pm_weights,
            pm_varsel,
            eps_pm_varsel,
-           maxiter_pm_varsel,
-           fixed_cardinality = NULL) {
+           maxiter_pm_varsel) {
     
     validate_no_na(
     alpha = alpha,
@@ -267,72 +268,72 @@ validate_spca_inputs =
 #' @param M A numeric matrix or data frame. If \code{M} is square, it is treated
 #'   as a covariance/correlation matrix and the tall backend is used. Otherwise,
 #'   \code{M} is treated as an \eqn{n \times p} data matrix.
-#' @param n_comps A nonnegative integer scalar or \code{NULL} (default
-#'   \code{NULL}). Number of components to compute. If \code{NULL},
-#'   \code{ncomp_by_cvexp} is used to determine the number of components. At
-#'   least one of \code{n_comps} and \code{ncomp_by_cvexp} must be supplied.
-#' @param alpha A numeric scalar in \eqn{(0, 1]} (default \code{0.95}). Target
-#'   retained proportion used by variable selection. Ignored for stopping
-#'   when \code{fixed_cardinality} is supplied.
-#' @param ncomp_by_cvexp A numeric scalar in \eqn{(0, 1]} or \code{NULL}
-#'   (default \code{NULL}). If \code{n_comps = NULL}, components are computed
-#'   until cumulative variance explained reaches this value.
-#' @param method A character vector (default first element \code{"cspca"}).
-#'   LS-SPCA variant. Accepted values are \code{"cspca"}, \code{"uspca"}, and
-#'   \code{"pspca"}; only the first letter is used.
-#' @param var_selection A character vector (default first element
-#'   \code{"fwd"}). Variable-selection algorithm. Values starting with
-#'   \code{"f"} use forward selection, values starting with \code{"b"} use
-#'   backward elimination, and values starting with \code{"s"} use
-#'   forward-stepwise selection.
-#' @param objective A character vector (default \code{"cvexp"} for all
-#'   components).
-#'   Stopping criterion for variable selection. Values starting with \code{"r"}
-#'   use the squared-correlation criterion; values starting with \code{"c"} use
+#' @param n_comps \code{[NULL]} A nonnegative integer scalar or \code{NULL}.
+#'   Number of components to compute. If \code{NULL}, \code{ncomp_by_cvexp} is
+#'   used to determine the number of components. At least one of \code{n_comps}
+#'   and \code{ncomp_by_cvexp} must be supplied.
+#' @param alpha \code{[0.95]} A numeric scalar in \eqn{(0, 1]}. Target retained
+#'   proportion used by variable selection. Ignored for stopping when
+#'   \code{fixed_cardinality} is supplied.
+#' @param ncomp_by_cvexp \code{[NULL]} A numeric scalar in \eqn{(0, 1]} or
+#'   \code{NULL}. If \code{n_comps = NULL}, components are computed until
+#'   cumulative variance explained reaches this value.
+#' @param method \code{["cspca"]} A character vector. LS-SPCA variant. Accepted
+#'   values are \code{"cspca"}, \code{"uspca"}, and \code{"pspca"}; only the
+#'   first letter is used.
+#' @param var_selection \code{["fwd"]} A character vector. Variable-selection
+#'   algorithm. Values starting with \code{"f"} use forward selection, values
+#'   starting with \code{"b"} use backward elimination, and values starting with
+#'   \code{"s"} use forward-stepwise selection.
+#' @param objective \code{["cvexp"]} A character vector specifying the criterion
+#'   for all components. Values starting with \code{"r"} use the
+#'   squared-correlation criterion; values starting with \code{"c"} use
 #'   cumulative variance explained.
-#' @param intensive A logical value (default \code{FALSE}). If \code{TRUE}, the
-#'   tall backend uses intensive forward CVEXP selection. This option is not
+#' @param intensive \code{[FALSE]} A logical value. If \code{TRUE}, the tall
+#'   backend uses intensive forward CVEXP selection. This option is not
 #'   available for fat matrices.
-#' @param fat_matrix A logical value or \code{NULL} (default \code{NULL}). If
+#' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
 #'   \code{NULL}, data matrices with more columns than rows use the fat backend,
 #'   and all other inputs use the tall backend. If \code{TRUE}, the fat backend
 #'   is requested. If \code{FALSE}, the tall backend is used.
-#' @param fixed_index_list A list of integer-valued vectors, a factor, or
-#'   \code{NULL} (default \code{NULL}). Each list element gives the fixed
-#'   variable indices for the corresponding component. A \code{NULL} or empty
-#'   element requests variable selection for that component. A list of length
-#'   one fixes only the first component; to fix a later component, include
-#'   \code{NULL} or empty placeholders for the preceding components. Index sets
-#'   may overlap and need not include every variable. Indices are 1-based. A
-#'   factor remains available as a shorthand for assigning variables to
-#'   component-specific groups. Duplicate indices within a component are
-#'   removed with a warning. If the list is longer than the number of 
-#'   components, extra elements are ignored with a warning.
-#' @param center_data A logical value (default \code{FALSE}). If \code{TRUE},
-#'   center data-matrix columns before fitting. Ignored when \code{M} is treated
-#'   as a covariance/correlation matrix.
-#' @param scale_data A logical value (default \code{FALSE}). If \code{TRUE},
-#'   scale data-matrix columns before fitting. Ignored when \code{M} is treated
-#'   as a covariance/correlation matrix.
-#' @param pm_weights A logical value (default \code{TRUE}). If \code{TRUE},
-#'   compute the leading eigenvectors of the (deflated) covariance matrix
-#'   with the Spectra truncated eigensolver. If \code{FALSE}, use a full dense
+#' @param fixed_index_list \code{[NULL]} A list of integer-valued vectors, a
+#'   factor, or \code{NULL}. Each list element gives the fixed variable indices
+#'   for the corresponding component. A \code{NULL} or empty element requests
+#'   variable selection for that component. A list of length one fixes only the
+#'   first component; to fix a later component, include \code{NULL} or empty
+#'   placeholders for the preceding components. Index sets may overlap and need
+#'   not include every variable. Indices are 1-based. A factor remains available
+#'   as a shorthand for assigning variables to component-specific groups.
+#'   Duplicate indices within a component are removed with a warning. If the
+#'   list is longer than the number of components, extra elements are ignored
+#'   with a warning.
+#' @param fixed_cardinality \code{[NULL]} Optional number of variables to select
+#'   per component. \code{NULL} uses the usual stopping criterion. Supply one
+#'   positive integer for all components or a vector of positive integers, one
+#'   per component in extraction order. A vector requires an explicit
+#'   \code{n_comps}.
+#' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
+#'   data-matrix columns before fitting. Ignored when \code{M} is treated as a
+#'   covariance/correlation matrix.
+#' @param scale_data \code{[FALSE]} A logical value. If \code{TRUE}, scale
+#'   data-matrix columns before fitting. Ignored when \code{M} is treated as a
+#'   covariance/correlation matrix.
+#' @param pm_weights \code{[TRUE]} A logical value. If \code{TRUE}, compute the
+#'   leading eigenvectors of the (deflated) covariance matrix with the Spectra
+#'   truncated eigensolver. If \code{FALSE}, use a full dense
 #'   eigendecomposition.
-#' @param eps_pm_weights Ignored; kept for backward compatibility. Spectra
-#'   uses a fixed tolerance of \code{1e-10}.
-#' @param maxiter_pm_weights Ignored; kept for backward compatibility.
-#' @param pm_varsel A logical value (default \code{TRUE}). If \code{TRUE},
-#'   the generalized eigenproblems inside variable selection are solved with
-#'   Spectra for subsets of 25 or more variables and with a dense
-#'   eigendecomposition for smaller subsets. If \code{FALSE}, a dense
-#'   eigendecomposition is always used.
-#' @param eps_pm_varsel Ignored; kept for backward compatibility.
-#' @param maxiter_pm_varsel Ignored; kept for backward compatibility.
-#' @param fixed_cardinality Optional number of variables to select per
-#'   component. The default \code{NULL} uses the usual stopping criterion.
-#'   Supply one positive integer for all components or a vector of positive
-#'   integers, one per component in extraction order. A vector requires
-#'   an explicit \code{n_comps}.
+#' @param eps_pm_weights \code{[1e-4]} Ignored; kept for backward compatibility.
+#'   Spectra uses a fixed tolerance of \code{1e-10}.
+#' @param maxiter_pm_weights \code{[1000]} Ignored; kept for backward
+#'   compatibility.
+#' @param pm_varsel \code{[TRUE]} A logical value. If \code{TRUE}, the
+#'   generalized eigenproblems inside variable selection are solved with Spectra
+#'   for subsets of 25 or more variables and with a dense eigendecomposition for
+#'   smaller subsets. If \code{FALSE}, a dense eigendecomposition is always
+#'   used.
+#' @param eps_pm_varsel \code{[1e-4]} Ignored; kept for backward compatibility.
+#' @param maxiter_pm_varsel \code{[500]} Ignored; kept for backward
+#'   compatibility.
 #'
 #' @details Lists indices and weights_list are paired in selection order (retained entry order for forward-stepwise selection). Backward elimination uses original variable order; fixed supports preserve the supplied order. The weights matrix always uses original variable order.
 #'
@@ -410,6 +411,7 @@ spca = function(M,
                 intensive = FALSE,
                 fat_matrix = NULL,
                 fixed_index_list = NULL,
+                fixed_cardinality = NULL,
                 center_data = FALSE,
                 scale_data = FALSE,
                 pm_weights = TRUE,
@@ -417,8 +419,7 @@ spca = function(M,
                 maxiter_pm_weights = 1000,
                 pm_varsel = TRUE,
                 eps_pm_varsel = 1e-4,
-                maxiter_pm_varsel = 500,
-                fixed_cardinality = NULL) {
+                maxiter_pm_varsel = 500) {
   
   validate_spca_inputs(M = M,
                        alpha = alpha,

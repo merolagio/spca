@@ -15,15 +15,15 @@ change_sign(object, index_to_change = NULL, spca_obj = NULL)
 \arguments{
 \item{object}{An object of class \code{pca} or \code{spca}.}
 
-\item{index_to_change}{An integer vector of component indices whose signs
-should be reversed. By default, \code{NULL} selects components with
-negative entries in \code{object$cor_with_pc}. Automatic selection
-requires this element and leaves the object unchanged if no entry
-is negative. Explicit indices override automatic selection.}
+\item{index_to_change}{\code{[NULL]} An integer vector of component indices
+whose signs should be reversed. \code{NULL} selects components with
+negative entries in \code{object$cor_with_pc}. Automatic selection requires
+this element and leaves the object unchanged if no entry is negative.
+Explicit indices override automatic selection.}
 
-\item{spca_obj}{Deprecated alias for \code{object} (default \code{NULL}).
-Supply only one of \code{object} and \code{spca_obj}. Using the old
-argument name issues a warning.}
+\item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
+one of \code{object} and \code{spca_obj}. Using the old argument name
+issues a warning.}
 
 \item{...}{Additional arguments passed to \code{change_sign.spca}.}
 }

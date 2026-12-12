@@ -6,10 +6,10 @@
 #' indices, component correlations, PC correlations, and scores.
 #'
 #' @param x An object to validate as an \code{spca} object.
-#' @param quiet A logical value (default \code{FALSE}). If \code{FALSE},
-#'   warnings and validation messages are printed.
-#' @param tol A numeric scalar (default \code{1e-4}). Numerical tolerance used
-#'   in validation checks.
+#' @param quiet \code{[FALSE]} A logical value. If \code{FALSE}, warnings and
+#'   validation messages are printed.
+#' @param tol \code{[1e-4]} A numeric scalar. Numerical tolerance used in
+#'   validation checks.
 #'
 #' @details A warning is issued for validation failures unless
 #' \code{quiet = TRUE}.
@@ -536,8 +536,8 @@ is_int = function(x) {
 #' Stop if any supplied argument contains missing values.
 #'
 #' @param ... Arguments to check.
-#' @param arg_list An optional named list of arguments to check (default
-#'   \code{NULL}). If supplied, it takes precedence over \code{...}.
+#' @param arg_list \code{[NULL]} An optional named list of arguments to check.
+#'   If supplied, it takes precedence over \code{...}.
 #'
 #' @return A logical value. Returns \code{TRUE} invisibly if validation
 #' succeeds; otherwise, throws an error.
@@ -593,8 +593,8 @@ is_boolean = function(x) {
 #' Stop if any supplied argument is not exactly \code{TRUE} or \code{FALSE}.
 #'
 #' @param ... Arguments to check.
-#' @param arg_list An optional named list of arguments to check (default
-#'   \code{NULL}). If supplied, it takes precedence over \code{...}.
+#' @param arg_list \code{[NULL]} An optional named list of arguments to check.
+#'   If supplied, it takes precedence over \code{...}.
 #'
 #' @return A logical value. Returns \code{TRUE} if validation succeeds;
 #' otherwise, throws an error.
@@ -639,8 +639,8 @@ is_boolean_or_null = function(x) {
 #' \code{FALSE}.
 #'
 #' @param ... Arguments to check.
-#' @param arg_list An optional named list of arguments to check (default
-#'   \code{NULL}). If supplied, it takes precedence over \code{...}.
+#' @param arg_list \code{[NULL]} An optional named list of arguments to check.
+#'   If supplied, it takes precedence over \code{...}.
 #'
 #' @return A logical value. Returns \code{TRUE} if validation succeeds;
 #' otherwise, throws an error.
@@ -675,8 +675,8 @@ validate_booleans_or_null = function(..., arg_list = NULL) {
 #' above by \code{max_val}.
 #'
 #' @param x A vector of positive integer indices.
-#' @param max_val A numeric scalar or \code{NULL} (default \code{NULL}).
-#'   Maximum allowed index value.
+#' @param max_val \code{[NULL]} A numeric scalar or \code{NULL}. Maximum allowed
+#'   index value.
 #'
 #' @details A warning is issued upon failure.
 #'

@@ -23,27 +23,27 @@
 #' }
 #'
 #' @param object An object of class \code{spca} or \code{pca}.
-#' @param cols An integer vector of component indices or \code{NULL}.
-#'   If \code{NULL} (the default), all available components are included.
-#'   If a single integer is supplied, components \code{1:cols} are included.
-#' @param contributions A logical value (default \code{TRUE}). If \code{TRUE},
-#'   minimum nonzero values are computed from percentage contributions;
-#'   otherwise, they are computed from weights.
-#' @param variance_metrics A character vector (default first element
-#'   \code{"both"}). Controls which relative variance metrics are included.
-#'   Accepted values are \code{"relative"}, \code{"cumulative_relative"},
-#'   \code{"both"}, and \code{"none"}.
-#' @param min_weight A logical value (default \code{FALSE}). If \code{TRUE},
-#'   include the minimum nonzero weight or contribution.
-#' @param cor_with_pc A logical value (default \code{TRUE}). If \code{TRUE},
-#'   include correlations between sPCs and the corresponding PCs when available.
-#' @param return_table A logical value (default \code{FALSE}). If \code{TRUE},
-#'   return the raw numeric summary matrix.
-#' @param print_table A logical value (default \code{TRUE}). If \code{TRUE},
-#'   print the formatted summary table.
-#' @param thresh_card A numeric scalar (default \code{1e-8}). Values with
-#'   absolute magnitude at or below this threshold are treated as zero when
-#'   computing cardinality.
+#' @param cols \code{[NULL]} An integer vector of component indices or
+#'   \code{NULL}. If \code{NULL}, all available components are included. If a
+#'   single integer is supplied, components \code{1:cols} are included.
+#' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, minimum
+#'   nonzero values are computed from percentage contributions; otherwise, they
+#'   are computed from weights.
+#' @param variance_metrics \code{["both"]} A character vector. Controls which
+#'   relative variance metrics are included. Accepted values are
+#'   \code{"relative"}, \code{"cumulative_relative"}, \code{"both"}, and
+#'   \code{"none"}.
+#' @param min_weight \code{[FALSE]} A logical value. If \code{TRUE}, include the
+#'   minimum nonzero weight or contribution.
+#' @param cor_with_pc \code{[TRUE]} A logical value. If \code{TRUE}, include
+#'   correlations between sPCs and the corresponding PCs when available.
+#' @param return_table \code{[FALSE]} A logical value. If \code{TRUE}, return
+#'   the raw numeric summary matrix.
+#' @param print_table \code{[TRUE]} A logical value. If \code{TRUE}, print the
+#'   formatted summary table.
+#' @param thresh_card \code{[1e-8]} A numeric scalar. Values with absolute
+#'   magnitude at or below this threshold are treated as zero when computing
+#'   cardinality.
 #' @param ... Further arguments. These are currently unused and trigger an error
 #'   if supplied.
 #'

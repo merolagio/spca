@@ -20,40 +20,40 @@ eigvals(
 \arguments{
 \item{M}{A data matrix, correlation matrix, or covariance matrix.}
 
-\item{center_data}{A logical value (default \code{FALSE}). If \code{TRUE},
-center variables to zero mean. If \code{M} is detected as a data matrix and
-any column mean is nonzero, centering is performed automatically.}
+\item{center_data}{\code{[FALSE]} A logical value. If \code{TRUE}, center
+variables to zero mean. If \code{M} is detected as a data matrix and any
+column mean is nonzero, centering is performed automatically.}
 
-\item{scale_data}{A logical value (default \code{FALSE}). If \code{TRUE},
-scale variables to unit variance, so that the eigenvalues are those of
-the correlation matrix.}
+\item{scale_data}{\code{[FALSE]} A logical value. If \code{TRUE}, scale
+variables to unit variance, so that the eigenvalues are those of the
+correlation matrix.}
 
-\item{screeplot}{A logical value (default \code{TRUE}). If \code{TRUE},
-produce a scree plot with \code{\link{scree_plot}}.}
+\item{screeplot}{\code{[TRUE]} A logical value. If \code{TRUE}, produce a
+scree plot with \code{\link{scree_plot}}.}
 
-\item{qq_plot}{A logical value (default \code{FALSE}). If \code{TRUE},
-produce a Wachter qq-plot with \code{\link{mp_qqplot}}.}
+\item{qq_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, produce a
+Wachter qq-plot with \code{\link{mp_qqplot}}.}
 
-\item{n_obs}{An integer scalar or \code{NULL} (default \code{NULL}).
-Number of rows in the original data set. Required when
-\code{qq_plot = TRUE} and \code{M} is a covariance or correlation
-matrix. Ignored when \code{M} is a data matrix.}
+\item{n_obs}{\code{[NULL]} An integer scalar or \code{NULL}. Number of rows
+in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
+is a covariance or correlation matrix. Ignored when \code{M} is a data
+matrix.}
 
-\item{neigen_toplot}{An integer scalar or \code{NULL} (default
-\code{NULL}). Number of eigenvalues to show in the plots and in the
-printout. If \code{NULL}, all eigenvalues are shown.}
+\item{neigen_toplot}{\code{[NULL]} An integer scalar or \code{NULL}. Number
+of eigenvalues to show in the plots and in the printout. If \code{NULL},
+all eigenvalues are shown.}
 
-\item{cor}{A logical value (default \code{TRUE}). Passed to
-\code{\link{mp_qqplot}}: if \code{TRUE}, the reference variance of the
-Marchenko--Pastur quantiles is 1.}
+\item{cor}{\code{[TRUE]} A logical value. Passed to \code{\link{mp_qqplot}}:
+if \code{TRUE}, the reference variance of the Marchenko--Pastur quantiles
+is 1.}
 
-\item{common_var}{A positive numeric scalar or \code{NULL} (default
-\code{NULL}). Common population variance assumed for the Wachter
-qq-plot. Required when \code{qq_plot = TRUE} and \code{cor = FALSE}.}
+\item{common_var}{\code{[NULL]} A positive numeric scalar or \code{NULL}.
+Common population variance assumed for the Wachter qq-plot. Required when
+\code{qq_plot = TRUE} and \code{cor = FALSE}.}
 
-\item{print_vexp}{A logical value (default \code{FALSE}). If \code{TRUE},
-print the eigenvalues with the proportions of variance explained and
-cumulative variance explained.}
+\item{print_vexp}{\code{[FALSE]} A logical value. If \code{TRUE}, print the
+eigenvalues with the proportions of variance explained and cumulative
+variance explained.}
 }
 \value{
 An object of class \code{eigvals}: a list with elements

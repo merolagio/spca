@@ -37,16 +37,16 @@ scree_plot(
 \item{pca_fit}{An object of class \code{"eigvals"}, as returned by
 \code{\link[=eigvals]{eigvals()}}, or of class \code{"pca"}, as returned by \code{\link[=pca]{pca()}}.}
 
-\item{n_plot}{An integer scalar or \code{NULL} (default \code{NULL}). Number of
-leading eigenvalues. If \code{NULL}, use all stored or supplied eigenvalues.}
+\item{n_plot}{\code{[NULL]} An integer scalar or \code{NULL}. Number of leading
+eigenvalues. If \code{NULL}, use all stored or supplied eigenvalues.}
 
-\item{ylab}{A character scalar (default \code{"eigenvalues"}). Y-axis label.}
+\item{ylab}{\code{["eigenvalues"]} A character scalar. Y-axis label.}
 
-\item{addtitle}{A logical scalar (default \code{TRUE}). Add a title.}
+\item{addtitle}{\code{[TRUE]} A logical scalar. Add a title.}
 
-\item{show_plot}{A logical scalar (default \code{TRUE}). Print the plot.}
+\item{show_plot}{\code{[TRUE]} A logical scalar. Print the plot.}
 
-\item{return_plot}{A logical scalar (default \code{FALSE}). Return the plot.}
+\item{return_plot}{\code{[FALSE]} A logical scalar. Return the plot.}
 }
 \value{
 If \code{return_plot = TRUE}, a \code{ggplot} object; otherwise \code{NULL}

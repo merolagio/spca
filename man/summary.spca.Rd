@@ -27,34 +27,34 @@ or \code{spca} Object}
 \item{...}{Further arguments. These are currently unused and trigger an error
 if supplied.}
 
-\item{cols}{An integer vector of component indices or \code{NULL}.
-If \code{NULL} (the default), all available components are included.
-If a single integer is supplied, components \code{1:cols} are included.}
+\item{cols}{\code{[NULL]} An integer vector of component indices or
+\code{NULL}. If \code{NULL}, all available components are included. If a
+single integer is supplied, components \code{1:cols} are included.}
 
-\item{contributions}{A logical value (default \code{TRUE}). If \code{TRUE},
-minimum nonzero values are computed from percentage contributions;
-otherwise, they are computed from weights.}
+\item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, minimum
+nonzero values are computed from percentage contributions; otherwise, they
+are computed from weights.}
 
-\item{variance_metrics}{A character vector (default first element
-\code{"both"}). Controls which relative variance metrics are included.
-Accepted values are \code{"relative"}, \code{"cumulative_relative"},
-\code{"both"}, and \code{"none"}.}
+\item{variance_metrics}{\code{["both"]} A character vector. Controls which
+relative variance metrics are included. Accepted values are
+\code{"relative"}, \code{"cumulative_relative"}, \code{"both"}, and
+\code{"none"}.}
 
-\item{min_weight}{A logical value (default \code{FALSE}). If \code{TRUE},
-include the minimum nonzero weight or contribution.}
+\item{min_weight}{\code{[FALSE]} A logical value. If \code{TRUE}, include the
+minimum nonzero weight or contribution.}
 
-\item{cor_with_pc}{A logical value (default \code{TRUE}). If \code{TRUE},
-include correlations between sPCs and the corresponding PCs when available.}
+\item{cor_with_pc}{\code{[TRUE]} A logical value. If \code{TRUE}, include
+correlations between sPCs and the corresponding PCs when available.}
 
-\item{return_table}{A logical value (default \code{FALSE}). If \code{TRUE},
-return the raw numeric summary matrix.}
+\item{return_table}{\code{[FALSE]} A logical value. If \code{TRUE}, return
+the raw numeric summary matrix.}
 
-\item{print_table}{A logical value (default \code{TRUE}). If \code{TRUE},
-print the formatted summary table.}
+\item{print_table}{\code{[TRUE]} A logical value. If \code{TRUE}, print the
+formatted summary table.}
 
-\item{thresh_card}{A numeric scalar (default \code{1e-8}). Values with
-absolute magnitude at or below this threshold are treated as zero when
-computing cardinality.}
+\item{thresh_card}{\code{[1e-8]} A numeric scalar. Values with absolute
+magnitude at or below this threshold are treated as zero when computing
+cardinality.}
 }
 \value{
 If \code{return_table = TRUE}, returns a numeric matrix with the

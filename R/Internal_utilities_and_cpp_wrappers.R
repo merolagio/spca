@@ -436,10 +436,10 @@ make_vexp =  function (A, S) {
 #' Scale each column of a matrix by an L1 or L2 norm.
 #'
 #' @param M A numeric matrix or data frame.
-#' @param normtype A numeric scalar (default \code{2}). Norm type. Supported
-#'   values are \code{1} and \code{2}; only the first element is used.
-#' @param sig A numeric vector or \code{NULL} (default \code{NULL}). Optional
-#'   scaling values. If \code{NULL}, a vector of ones is used.
+#' @param normtype \code{[2]} A numeric scalar. Norm type. Supported values are
+#'   \code{1} and \code{2}; only the first element is used.
+#' @param sig \code{[NULL]} A numeric vector or \code{NULL}. Optional scaling
+#'   values. If \code{NULL}, a vector of ones is used.
 #'
 #' @return A numeric matrix.
 #' @noRd
@@ -463,10 +463,8 @@ scale_columns = function(M, normtype = 2, sig = NULL){
 #' replicates R's scale without extra copying
 #' 
 #' @param M A numeric matrix or data frame.
-#' @param center A logical value (default \code{TRUE}). If \code{TRUE}, center
-#'   columns.
-#' @param scale A logical value (default \code{TRUE}). If \code{TRUE}, scale
-#'   columns.
+#' @param center \code{[TRUE]} A logical value. If \code{TRUE}, center columns.
+#' @param scale \code{[TRUE]} A logical value. If \code{TRUE}, scale columns.
 #'
 #' @return A numeric matrix.
 #' @noRd
@@ -481,8 +479,8 @@ standardize_data = function(M, center = TRUE, scale = TRUE){
 #' Compute correlations or second moments using blockwise centering
 #'
 #' @param X A numeric matrix or data frame with at least two rows.
-#' @param center If TRUE, subtract the column means.
-#' @param scale If TRUE, normalize the result to unit diagonal.
+#' @param center \code{[TRUE]} If TRUE, subtract the column means.
+#' @param scale \code{[TRUE]} If TRUE, normalize the result to unit diagonal.
 #'
 #' @return Pearson correlations by default. With \code{scale = FALSE},
 #'   return the sample covariance matrix if centered, or the uncentered
@@ -500,8 +498,10 @@ cor_nocopy = function(X, center = TRUE, scale = TRUE){
 #' Check Matrix Symmetry Using Rcpp
 #'
 #' @param M A numeric matrix.
-#' @param ind1,ind2 Non-empty vectors of one-based integer indices.
-#' @param tol Finite, non-negative tolerance.
+#' @param ind1 \code{[seq_len(nrow(M))]} A non-empty vector of one-based integer
+#'   indices.
+#' @param ind2 \code{[ind1]} A non-empty vector of one-based integer indices.
+#' @param tol \code{[1e-12]} Finite, non-negative tolerance.
 #' @details
 #' Wraps a C++ functions passing M by reference and stopping at first failure.
 #' 
@@ -577,10 +577,10 @@ vec2list = function(vec) {
 #' result.
 #'
 #' @param li A list of indices.
-#' @param uniq A logical value (default \code{TRUE}). If \code{TRUE}, duplicate
-#'   values are removed.
-#' @param sorted A logical value (default \code{FALSE}). If \code{TRUE}, the
-#'   result is sorted.
+#' @param uniq \code{[TRUE]} A logical value. If \code{TRUE}, duplicate values
+#'   are removed.
+#' @param sorted \code{[FALSE]} A logical value. If \code{TRUE}, the result is
+#'   sorted.
 #'
 #' @return A vector of indices.
 #'
@@ -673,7 +673,7 @@ vec2fac = function(vec) {
 #' Apply \code{round()} to each element of a list.
 #'
 #' @param li A list of numeric objects.
-#' @param d An integer scalar (default \code{2}). Number of digits.
+#' @param d \code{[2]} An integer scalar. Number of digits.
 #'
 #' @return A list with rounded elements.
 #' @noRd
@@ -689,8 +689,8 @@ roundl = function(li, d = 2) {
 #' Compute the smallest absolute nonzero weight or contribution in each column.
 #'
 #' @param smpc A numeric matrix of weights or contributions.
-#' @param eps A numeric scalar (default \code{1e-4}). Values with absolute
-#'   magnitude less than or equal to this threshold are treated as zero.
+#' @param eps \code{[1e-4]} A numeric scalar. Values with absolute magnitude
+#'   less than or equal to this threshold are treated as zero.
 #'
 #' @return A numeric vector with one value per column.
 #' @noRd
@@ -713,9 +713,8 @@ get_minload = function(smpc, eps = 1e-4) {
 #' Count nonzero entries in an \code{spca} object, matrix, or vector.
 #'
 #' @param A An \code{spca} object, numeric matrix, or numeric vector.
-#' @param thresh_card A numeric scalar (default \code{1e-4}). Values with
-#'   absolute magnitude less than or equal to this threshold are treated as
-#'   zero.
+#' @param thresh_card \code{[1e-4]} A numeric scalar. Values with absolute
+#'   magnitude less than or equal to this threshold are treated as zero.
 #'
 #' @return An integer count or vector of counts.
 #' @noRd

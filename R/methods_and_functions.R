@@ -46,22 +46,22 @@ is.spca = function(x) {
 #' covariance or correlation matrix, a data matrix, or both.
 #'
 #' @param A A numeric matrix of weights.
-#' @param S A numeric covariance or correlation matrix (default \code{NULL}).
-#'   If \code{NULL}, \code{X} is used to estimate the covariance matrix.
-#' @param X A numeric data matrix or data frame (default \code{NULL}). Used to
-#'   compute \code{S} when \code{S = NULL}, and to compute scores when supplied.
-#'   At least one of \code{S} or \code{X} must be provided.
-#' @param method_name A character scalar or \code{NULL} (default \code{NULL}).
-#'   Name of the method used to compute the weights.
-#' @param fat_matrix A logical value or \code{NULL} (default \code{NULL}).
-#'   If \code{NULL}, observation-space calculations are used when \code{S} is
-#'   not supplied and \code{X} has more columns than rows. \code{TRUE} forces
-#'   them (requires \code{X} and \code{S = NULL}); \code{FALSE} uses the
+#' @param S \code{[NULL]} A numeric covariance or correlation matrix. If
+#'   \code{NULL}, \code{X} is used to estimate the covariance matrix.
+#' @param X \code{[NULL]} A numeric data matrix or data frame. Used to compute
+#'   \code{S} when \code{S = NULL}, and to compute scores when supplied. At
+#'   least one of \code{S} or \code{X} must be provided.
+#' @param method_name \code{[NULL]} A character scalar or \code{NULL}. Name of
+#'   the method used to compute the weights.
+#' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
+#'   \code{NULL}, observation-space calculations are used when \code{S} is not
+#'   supplied and \code{X} has more columns than rows. \code{TRUE} forces them
+#'   (requires \code{X} and \code{S = NULL}); \code{FALSE} uses the
 #'   covariance-matrix calculations.
-#' @param pca_obj An optional object of class \code{pca}, fitted to the same
-#'   centered (and possibly scaled) variables. Its weights and variances are
-#'   reused, so no eigendecomposition is computed. It must contain at least as
-#'   many components as \code{A} has columns.
+#' @param pca_obj \code{[NULL]} An optional object of class \code{pca}, fitted
+#'   to the same centered (and possibly scaled) variables. Its weights and
+#'   variances are reused, so no eigendecomposition is computed. It must contain
+#'   at least as many components as \code{A} has columns.
 #'
 #' @return An `spca` object.
 #'
@@ -481,14 +481,14 @@ change_loadings_sign_spca = function(spca_obj, index_to_change) {
 #' reverse the signs of explicitly selected components.
 #'
 #' @param object An object of class \code{pca} or \code{spca}.
-#' @param spca_obj Deprecated alias for \code{object} (default \code{NULL}).
-#'   Supply only one of \code{object} and \code{spca_obj}. Using the old
-#'   argument name issues a warning.
-#' @param index_to_change An integer vector of component indices whose signs
-#'   should be reversed. By default, \code{NULL} selects components with
-#'   negative entries in \code{object$cor_with_pc}. Automatic selection
-#'   requires this element and leaves the object unchanged if no entry
-#'   is negative. Explicit indices override automatic selection.
+#' @param spca_obj \code{[NULL]} Deprecated alias for \code{object}. Supply only
+#'   one of \code{object} and \code{spca_obj}. Using the old argument name
+#'   issues a warning.
+#' @param index_to_change \code{[NULL]} An integer vector of component indices
+#'   whose signs should be reversed. \code{NULL} selects components with
+#'   negative entries in \code{object$cor_with_pc}. Automatic selection requires
+#'   this element and leaves the object unchanged if no entry is negative.
+#'   Explicit indices override automatic selection.
 #' @return The modified object, preserving its classes.
 #' @examples
 #' data(holzinger)
@@ -595,16 +595,18 @@ change_sign.spca = function(object, index_to_change = NULL,
 #' Show selected nonzero component weights or their unit-L1 contributions.
 #'
 #' @param object An object of class \code{pca} or \code{spca}.
-#' @param spca_obj Deprecated alias for \code{object} (default \code{NULL}).
-#'   Supply only one of \code{object} and \code{spca_obj}. Using the old
-#'   argument name issues a warning.
-#' @param cols An integer vector selecting components. If a single positive
-#'   integer is supplied, components \code{1:cols} are included.
-#'   If \code{NULL}, all components are included.
-#' @param contribution A logical value. If \code{TRUE}, show unit-L1
-#'   contributions; otherwise, show the original nonzero weights.
-#' @param print_list A logical value indicating whether to print the result.
-#' @param return_list A logical value indicating whether to return the result.
+#' @param spca_obj \code{[NULL]} Deprecated alias for \code{object}. Supply only
+#'   one of \code{object} and \code{spca_obj}. Using the old argument name
+#'   issues a warning.
+#' @param cols \code{[NULL]} An integer vector selecting components. If a single
+#'   positive integer is supplied, components \code{1:cols} are included. If
+#'   \code{NULL}, all components are included.
+#' @param contribution \code{[TRUE]} A logical value. If \code{TRUE}, show
+#'   unit-L1 contributions; otherwise, show the original nonzero weights.
+#' @param print_list \code{[TRUE]} A logical value indicating whether to print
+#'   the result.
+#' @param return_list \code{[FALSE]} A logical value indicating whether to
+#'   return the result.
 #' @param ... Additional arguments reserved for S3 method compatibility.
 #' @return The selected weights or contributions when requested; otherwise
 #'   \code{NULL} invisibly.
@@ -695,12 +697,12 @@ show_weights.spca = function(
 #' 
 #' @param spca_obj An spca object
 #' 
-#' @param cols A vector containing the indices of the loadings to be shown.  Can
-#'  be a single value. if missing all loadings are shown: If an integer is
-#'  passed, only that dimension will be returned.
+#' @param cols \code{[NULL]} A vector containing the indices of the loadings to
+#'   be shown.  Can be a single value. if missing all loadings are shown: If an
+#'   integer is passed, only that dimension will be returned.
 #' @details
 #'  Deprecated, will not work for spca version > 1.1.1. Use \code{show_weights()}.
-#' @param return_list Logical: if `TRUE` the list is returned
+#' @param return_list \code{[FALSE]} Logical: if `TRUE` the list is returned
 #' @family spca
 #' @keywords internal
 #' @export 
@@ -733,19 +735,19 @@ show_contributions_spca = function(spca_obj, cols = NULL, return_list = FALSE)
 #' components.
 #'
 #' @param object An object of class \code{pca} or \code{spca}.
-#' @param spca_obj Deprecated alias for \code{object} (default \code{NULL}).
-#'   Supply only one of \code{object} and \code{spca_obj}. Using the old
-#'   argument name issues a warning.
-#' @param type A character value specifying which correlations to show. Values
-#'   beginning with \code{"s"}, \code{"p"}, or \code{"b"} select the mutual
-#'   sPC correlations, the correlations with the corresponding PCs, or both,
-#'   respectively. The default is \code{"both"}.
-#' @param digits A non-negative integer scalar (default \code{2}). Number of
-#'   decimal places used for printing. Returned matrices are not rounded.
-#' @param print_matrices A logical value (default \code{TRUE}). If \code{TRUE},
-#'   print the requested correlations.
-#' @param return_matrices A logical value (default \code{FALSE}). If
-#'   \code{TRUE}, return the requested unrounded numeric matrix or matrices.
+#' @param spca_obj \code{[NULL]} Deprecated alias for \code{object}. Supply only
+#'   one of \code{object} and \code{spca_obj}. Using the old argument name
+#'   issues a warning.
+#' @param type \code{["both"]} A character value specifying which correlations
+#'   to show. Values beginning with \code{"s"}, \code{"p"}, or \code{"b"} select
+#'   the mutual sPC correlations, the correlations with the corresponding PCs,
+#'   or both, respectively.
+#' @param digits \code{[2]} A non-negative integer scalar. Number of decimal
+#'   places used for printing. Returned matrices are not rounded.
+#' @param print_matrices \code{[TRUE]} A logical value. If \code{TRUE}, print
+#'   the requested correlations.
+#' @param return_matrices \code{[FALSE]} A logical value. If \code{TRUE}, return
+#'   the requested unrounded numeric matrix or matrices.
 #'
 #' @return If \code{return_matrices = TRUE}, a numeric matrix when one type of
 #'   correlation is requested, or a named list of two numeric matrices when
@@ -929,22 +931,23 @@ show_correlations.spca = function(
 #' Aggregate component weights or contributions according to a grouping
 #' variable.
 #' @param object An object of class \code{pca} or \code{spca}.
-#' @param spca_obj Deprecated alias for \code{object} (default \code{NULL}).
-#'   Supply only one of \code{object} and \code{spca_obj}. Using the old
-#'   argument name issues a warning.
+#' @param spca_obj \code{[NULL]} Deprecated alias for \code{object}. Supply only
+#'   one of \code{object} and \code{spca_obj}. Using the old argument name
+#'   issues a warning.
 #' @param variable_groups A vector or factor with one group label per variable.
-#' @param cols An integer vector selecting components. If a single positive
-#'   integer is supplied, components \code{1:cols} are included.
-#'   If \code{NULL}, all components are included.
-#' @param only_nonzero A logical value indicating whether to omit
-#'  variable_groups whose
-#'   values are zero in every selected component.
-#' @param contributions A logical value. If \code{TRUE}, aggregate percentage
-#'   contributions; otherwise, aggregate weights.
-#' @param digits Number of digits used in printed output.
-#' @param print_table A logical value indicating whether to print the table.
-#' @param return_table A logical value indicating whether to return the table
-#'   visibly.
+#' @param cols \code{[NULL]} An integer vector selecting components. If a single
+#'   positive integer is supplied, components \code{1:cols} are included. If
+#'   \code{NULL}, all components are included.
+#' @param only_nonzero \code{[TRUE]} A logical value indicating whether to omit
+#'   variable_groups whose values are zero in every selected component.
+#' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, aggregate
+#'   percentage contributions; otherwise, aggregate weights.
+#' @param digits \code{[ifelse(contributions,1,3)]} Number of digits used in
+#'   printed output.
+#' @param print_table \code{[TRUE]} A logical value indicating whether to print
+#'   the table.
+#' @param return_table \code{[FALSE]} A logical value indicating whether to
+#'   return the table visibly.
 #' @family spca
 #' @family pca
 #' @export

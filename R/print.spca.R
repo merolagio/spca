@@ -6,26 +6,25 @@
 #' and cumulative explained variance is shown at the bottom of the table.
 #'
 #' @param x An object of class \code{spca} or \code{pca}.
-#' @param cols An integer vector or \code{NULL} (default \code{NULL}).
-#'   Components to print. If \code{NULL}, all components are printed. If a
-#'   single integer is supplied, components \code{1:cols} are printed.
-#' @param only_nonzero A logical value (default \code{TRUE}). If \code{TRUE},
-#'   print only variables with at least one weight or contribution whose
-#'   absolute value is greater than or equal to \code{thresh_card}.
-#' @param contributions A logical value (default \code{TRUE}). If \code{TRUE},
-#'   print weights scaled to unit \eqn{L_1} norm as percentage contributions;
+#' @param cols \code{[NULL]} An integer vector or \code{NULL}. Components to
+#'   print. If \code{NULL}, all components are printed. If a single integer is
+#'   supplied, components \code{1:cols} are printed.
+#' @param only_nonzero \code{[TRUE]} A logical value. If \code{TRUE}, print only
+#'   variables with at least one weight or contribution whose absolute value is
+#'   greater than or equal to \code{thresh_card}.
+#' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, print
+#'   weights scaled to unit \eqn{L_1} norm as percentage contributions;
 #'   otherwise, print L2 unit weights.
-#' @param digits An integer scalar (default \code{3}). Number of decimal places
-#'   used when printing weights. Contributions are printed as percentages with
-#'   one decimal place.
-#' @param thresh_card A numeric scalar (default \code{1e-07}). Values with
-#'   absolute magnitude below this threshold are treated as zero in the printed
-#'   table.
-#' @param return_table A logical value (default \code{FALSE}). If \code{TRUE},
-#'   return the formatted character matrix.
-#' @param component_names A character vector or \code{NULL} (default
-#'   \code{NULL}). Optional component names. If \code{NULL}, existing column
-#'   names are used when available; otherwise default names are assigned.
+#' @param digits \code{[3]} An integer scalar. Number of decimal places used
+#'   when printing weights. Contributions are printed as percentages with one
+#'   decimal place.
+#' @param thresh_card \code{[1e-7]} A numeric scalar. Values with absolute
+#'   magnitude below this threshold are treated as zero in the printed table.
+#' @param return_table \code{[FALSE]} A logical value. If \code{TRUE}, return
+#'   the formatted character matrix.
+#' @param component_names \code{[NULL]} A character vector or \code{NULL}.
+#'   Optional component names. If \code{NULL}, existing column names are used
+#'   when available; otherwise default names are assigned.
 #' @param ... Further arguments. These are currently unused and trigger an error
 #'   if supplied.
 #'

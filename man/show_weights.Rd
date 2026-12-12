@@ -31,22 +31,24 @@ show_weights(
 \arguments{
 \item{object}{An object of class \code{pca} or \code{spca}.}
 
-\item{cols}{An integer vector selecting components. If a single positive
-integer is supplied, components \code{1:cols} are included.
-If \code{NULL}, all components are included.}
+\item{cols}{\code{[NULL]} An integer vector selecting components. If a single
+positive integer is supplied, components \code{1:cols} are included. If
+\code{NULL}, all components are included.}
 
-\item{contribution}{A logical value. If \code{TRUE}, show unit-L1
-contributions; otherwise, show the original nonzero weights.}
+\item{contribution}{\code{[TRUE]} A logical value. If \code{TRUE}, show
+unit-L1 contributions; otherwise, show the original nonzero weights.}
 
-\item{print_list}{A logical value indicating whether to print the result.}
+\item{print_list}{\code{[TRUE]} A logical value indicating whether to print
+the result.}
 
-\item{return_list}{A logical value indicating whether to return the result.}
+\item{return_list}{\code{[FALSE]} A logical value indicating whether to
+return the result.}
 
 \item{...}{Additional arguments reserved for S3 method compatibility.}
 
-\item{spca_obj}{Deprecated alias for \code{object} (default \code{NULL}).
-Supply only one of \code{object} and \code{spca_obj}. Using the old
-argument name issues a warning.}
+\item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
+one of \code{object} and \code{spca_obj}. Using the old argument name
+issues a warning.}
 }
 \value{
 The selected weights or contributions when requested; otherwise

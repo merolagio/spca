@@ -28,67 +28,66 @@ compare_spca(
 \arguments{
 \item{obj_list}{A list of two or more \code{spca} objects.}
 
-\item{n_comps}{An integer scalar or \code{NULL} (default \code{NULL}).
-Number of components to compare. If \code{NULL}, the minimum number of
-available components across objects is used.}
+\item{n_comps}{\code{[NULL]} An integer scalar or \code{NULL}. Number of
+components to compare. If \code{NULL}, the minimum number of available
+components across objects is used.}
 
-\item{contributions}{A logical value (default \code{TRUE}). If \code{TRUE},
-compare percentage contributions; otherwise, compare weights.}
+\item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, compare
+percentage contributions; otherwise, compare weights.}
 
-\item{only_nonzero}{A logical value (default \code{TRUE}). If \code{TRUE},
-only variables with at least one nonzero weight or contribution are
-plotted or printed.}
+\item{only_nonzero}{\code{[TRUE]} A logical value. If \code{TRUE}, only
+variables with at least one nonzero weight or contribution are plotted or
+printed.}
 
-\item{variable_groups}{Optional variable grouping (default \code{NULL}). Can
-be a list of indices, a vector, or a factor with one entry per variable.
-Used to draw vertical group-separating lines in the weights plot.}
+\item{variable_groups}{\code{[NULL]} Optional variable grouping. Can be a
+list of indices, a vector, or a factor with one entry per variable. Used to
+draw vertical group-separating lines in the weights plot.}
 
-\item{plot_weights}{A logical value (default \code{TRUE}). If \code{TRUE},
-plot the weights or contributions.}
+\item{plot_weights}{\code{[TRUE]} A logical value. If \code{TRUE}, plot the
+weights or contributions.}
 
-\item{plot_type}{A character vector (default first element \code{"bars"}).
-Values starting with \code{"b"} use bars; values starting with
-\code{"p"} use points. Other values default to bars.}
+\item{plot_type}{\code{["bars"]} A character vector. Values starting with
+\code{"b"} use bars; values starting with \code{"p"} use points. Other
+values default to bars.}
 
-\item{methods_names}{An optional character vector (default \code{NULL})
-with one label per object. Explicit labels take precedence. If
-\code{NULL}, use \code{names(obj_list)}. Unnamed or missing entries
-receive positional labels such as \code{M1} or \code{M2}.
-These labels appear in the plot and, when \code{col_short_names = FALSE},
-in the table column names.}
+\item{methods_names}{\code{[NULL]} An optional character vector with one
+label per object. Explicit labels take precedence. If \code{NULL}, use
+\code{names(obj_list)}. Unnamed or missing entries receive positional
+labels such as \code{M1} or \code{M2}. These labels appear in the plot and,
+when \code{col_short_names = FALSE}, in the table column names.}
 
-\item{x_axis_var_names}{A logical value (default \code{FALSE}). If
-\code{TRUE}, show variable names on the x axis of the weights plot.}
+\item{x_axis_var_names}{\code{[FALSE]} A logical value. If \code{TRUE}, show
+variable names on the x axis of the weights plot.}
 
-\item{col_grouplines}{A character scalar (default \code{"black"}). Color of
-the vertical group lines.}
+\item{col_grouplines}{\code{["black"]} A character scalar. Color of the
+vertical group lines.}
 
-\item{color_scale}{A character vector (default first element
-\code{"ggplot"}). Color palette for bar plots. Accepted values are
-\code{"ggplot"}, \code{"cbb"}, \code{"printsafe"}, and \code{"bw"}.}
+\item{color_scale}{\code{["ggplot"]} A character vector. Color palette for
+bar plots. Accepted values are \code{"ggplot"}, \code{"cbb"},
+\code{"printsafe"}, and \code{"bw"}.}
 
-\item{col_short_names}{A logical value (default \code{TRUE}). If \code{TRUE},
-use short component names such as \code{C1.M1}; otherwise, use names such
-as \code{C1.object_name}.}
+\item{col_short_names}{\code{[TRUE]} A logical value. If \code{TRUE}, use
+short component names such as \code{C1.M1}; otherwise, use names such as
+\code{C1.object_name}.}
 
-\item{print_tables}{A logical value (default \code{TRUE}). If \code{FALSE},
-suppress all table printing. Takes priority over \code{print_weights}
-and \code{print_summary}.}
+\item{print_tables}{\code{[TRUE]} A logical value. If \code{FALSE}, suppress
+all table printing. Takes priority over \code{print_weights} and
+\code{print_summary}.}
 
-\item{print_weights}{A logical value (default \code{FALSE}). If \code{TRUE},
-print the weights or contributions table.}
+\item{print_weights}{\code{[FALSE]} A logical value. If \code{TRUE}, print
+the weights or contributions table.}
 
-\item{print_summary}{A logical value (default \code{TRUE}). If \code{TRUE},
-print the summary statistics table when \code{print_tables = TRUE}.}
+\item{print_summary}{\code{[TRUE]} A logical value. If \code{TRUE}, print the
+summary statistics table when \code{print_tables = TRUE}.}
 
-\item{show_plot}{A logical value (default \code{TRUE}). If \code{TRUE}, show
-the weights or contributions plot.}
+\item{show_plot}{\code{[TRUE]} A logical value. If \code{TRUE}, show the
+weights or contributions plot.}
 
-\item{return_tables}{A logical value (default \code{FALSE}). If \code{TRUE},
-return the weights or contributions matrix and the raw summary matrix.}
+\item{return_tables}{\code{[FALSE]} A logical value. If \code{TRUE}, return
+the weights or contributions matrix and the raw summary matrix.}
 
-\item{return_plot}{A logical value (default \code{FALSE}). If \code{TRUE},
-return the weights or contributions plot.}
+\item{return_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, return the
+weights or contributions plot.}
 }
 \value{
 Invisibly returns \code{NULL} by default. If

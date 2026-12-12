@@ -17,18 +17,18 @@
 \item{object}{An object of class \code{eigvals}, as returned by
 \code{\link{eigvals}()}.}
 
-\item{cols}{An integer vector of eigenvalue indices or \code{NULL}
-(default \code{NULL}: all eigenvalues). A single integer \code{k}
+\item{cols}{\code{[NULL]} An integer vector of eigenvalue indices or
+\code{NULL}. Use \code{NULL} for all eigenvalues. A single integer \code{k}
 selects the first \code{k} eigenvalues.}
 
-\item{digits}{An integer scalar (default \code{1}). Number of decimal
-places of the percentages. Eigenvalues are shown with one decimal.}
+\item{digits}{\code{[1]} An integer scalar. Number of decimal places of the
+percentages. Eigenvalues are shown with one decimal.}
 
-\item{return_table}{A logical value (default \code{FALSE}). If
-\code{TRUE}, return the numeric table (proportions, not percentages).}
+\item{return_table}{\code{[FALSE]} A logical value. If \code{TRUE}, return
+the numeric table (proportions, not percentages).}
 
-\item{print_table}{A logical value (default \code{TRUE}). If \code{TRUE},
-print the formatted table.}
+\item{print_table}{\code{[TRUE]} A logical value. If \code{TRUE}, print the
+formatted table.}
 
 \item{...}{Further arguments. These are currently unused and trigger an
 error if supplied.}

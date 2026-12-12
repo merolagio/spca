@@ -20,19 +20,21 @@
 \item{x}{An object of class \code{eigvals}, as returned by
 \code{\link{eigvals}()}.}
 
-\item{screeplot}{A logical value (default \code{TRUE}). Produce the scree
-plot.}
+\item{screeplot}{\code{[TRUE]} A logical value. Produce the scree plot.}
 
-\item{qq_plot}{A logical value (default \code{FALSE}). Produce the
-Wachter qq-plot.}
+\item{qq_plot}{\code{[FALSE]} A logical value. Produce the Wachter qq-plot.}
 
-\item{n_plot}{An integer scalar or \code{NULL} (default \code{NULL}).
-Number of leading eigenvalues to plot. If \code{NULL}, all are plotted.}
+\item{n_plot}{\code{[NULL]} An integer scalar or \code{NULL}. Number of
+leading eigenvalues to plot. If \code{NULL}, all are plotted.}
 
-\item{n_fitline}{An integer scalar or \code{NULL} (default \code{NULL}:
-no line). Passed to \code{\link{mp_qqplot}}.}
+\item{n_fitline}{\code{[NULL]} An integer scalar or \code{NULL}. Passed to
+\code{\link{mp_qqplot}}. Use \code{NULL} to omit the line.}
 
-\item{n_obs, cor, common_var}{Passed to \code{\link{mp_qqplot}}.}
+\item{n_obs}{\code{[NULL]} Passed to \code{\link{mp_qqplot}}.}
+
+\item{cor}{\code{[TRUE]} Passed to \code{\link{mp_qqplot}}.}
+
+\item{common_var}{\code{[NULL]} Passed to \code{\link{mp_qqplot}}.}
 
 \item{...}{Further arguments. These are currently unused and trigger an
 error if supplied.}

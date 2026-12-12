@@ -26,23 +26,23 @@ show_correlations(
 \arguments{
 \item{object}{An object of class \code{pca} or \code{spca}.}
 
-\item{type}{A character value specifying which correlations to show. Values
-beginning with \code{"s"}, \code{"p"}, or \code{"b"} select the mutual
-sPC correlations, the correlations with the corresponding PCs, or both,
-respectively. The default is \code{"both"}.}
+\item{type}{\code{["both"]} A character value specifying which correlations
+to show. Values beginning with \code{"s"}, \code{"p"}, or \code{"b"} select
+the mutual sPC correlations, the correlations with the corresponding PCs,
+or both, respectively.}
 
-\item{digits}{A non-negative integer scalar (default \code{2}). Number of
-decimal places used for printing. Returned matrices are not rounded.}
+\item{digits}{\code{[2]} A non-negative integer scalar. Number of decimal
+places used for printing. Returned matrices are not rounded.}
 
-\item{print_matrices}{A logical value (default \code{TRUE}). If \code{TRUE},
-print the requested correlations.}
+\item{print_matrices}{\code{[TRUE]} A logical value. If \code{TRUE}, print
+the requested correlations.}
 
-\item{return_matrices}{A logical value (default \code{FALSE}). If
-\code{TRUE}, return the requested unrounded numeric matrix or matrices.}
+\item{return_matrices}{\code{[FALSE]} A logical value. If \code{TRUE}, return
+the requested unrounded numeric matrix or matrices.}
 
-\item{spca_obj}{Deprecated alias for \code{object} (default \code{NULL}).
-Supply only one of \code{object} and \code{spca_obj}. Using the old
-argument name issues a warning.}
+\item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
+one of \code{object} and \code{spca_obj}. Using the old argument name
+issues a warning.}
 }
 \value{
 If \code{return_matrices = TRUE}, a numeric matrix when one type of

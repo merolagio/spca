@@ -5,51 +5,50 @@
 #' \code{\link{summary.spca}}. Tables and plots can optionally be returned.
 #'
 #' @param obj_list A list of two or more \code{spca} objects.
-#' @param n_comps An integer scalar or \code{NULL} (default \code{NULL}).
-#'   Number of components to compare. If \code{NULL}, the minimum number of
-#'   available components across objects is used.
-#' @param contributions A logical value (default \code{TRUE}). If \code{TRUE},
-#'   compare percentage contributions; otherwise, compare weights.
-#' @param only_nonzero A logical value (default \code{TRUE}). If \code{TRUE},
-#'   only variables with at least one nonzero weight or contribution are
-#'   plotted or printed.
-#' @param variable_groups Optional variable grouping (default \code{NULL}). Can
-#'   be a list of indices, a vector, or a factor with one entry per variable.
-#'   Used to draw vertical group-separating lines in the weights plot.
-#' @param plot_weights A logical value (default \code{TRUE}). If \code{TRUE},
-#'   plot the weights or contributions.
-#' @param plot_type A character vector (default first element \code{"bars"}).
-#'   Values starting with \code{"b"} use bars; values starting with
-#'    \code{"p"} use points. Other values default to bars.
-#' @param methods_names An optional character vector (default \code{NULL})
-#'   with one label per object. Explicit labels take precedence. If
-#'   \code{NULL}, use \code{names(obj_list)}. Unnamed or missing entries
-#'   receive positional labels such as \code{M1} or \code{M2}.
-#'   These labels appear in the plot and, when \code{col_short_names = FALSE},
-#'   in the table column names.
-#' @param x_axis_var_names A logical value (default \code{FALSE}). If
-#'   \code{TRUE}, show variable names on the x axis of the weights plot.
-#' @param col_grouplines A character scalar (default \code{"black"}). Color of
-#'  the vertical group lines.
-#' @param color_scale A character vector (default first element
-#'   \code{"ggplot"}). Color palette for bar plots. Accepted values are
-#'   \code{"ggplot"}, \code{"cbb"}, \code{"printsafe"}, and \code{"bw"}.
-#' @param col_short_names A logical value (default \code{TRUE}). If \code{TRUE},
-#'   use short component names such as \code{C1.M1}; otherwise, use names such 
-#'   as \code{C1.object_name}.
-#' @param print_tables A logical value (default \code{TRUE}). If \code{FALSE},
-#'   suppress all table printing. Takes priority over \code{print_weights}
-#'   and \code{print_summary}.
-#' @param print_weights A logical value (default \code{FALSE}). If \code{TRUE},
-#'   print the weights or contributions table.
-#' @param print_summary A logical value (default \code{TRUE}). If \code{TRUE},
-#'   print the summary statistics table when \code{print_tables = TRUE}.
-#' @param show_plot A logical value (default \code{TRUE}). If \code{TRUE}, show
-#'   the weights or contributions plot.
-#' @param return_tables A logical value (default \code{FALSE}). If \code{TRUE},
-#'   return the weights or contributions matrix and the raw summary matrix.
-#' @param return_plot A logical value (default \code{FALSE}). If \code{TRUE},
-#'   return the weights or contributions plot.
+#' @param n_comps \code{[NULL]} An integer scalar or \code{NULL}. Number of
+#'   components to compare. If \code{NULL}, the minimum number of available
+#'   components across objects is used.
+#' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, compare
+#'   percentage contributions; otherwise, compare weights.
+#' @param only_nonzero \code{[TRUE]} A logical value. If \code{TRUE}, only
+#'   variables with at least one nonzero weight or contribution are plotted or
+#'   printed.
+#' @param variable_groups \code{[NULL]} Optional variable grouping. Can be a
+#'   list of indices, a vector, or a factor with one entry per variable. Used to
+#'   draw vertical group-separating lines in the weights plot.
+#' @param plot_weights \code{[TRUE]} A logical value. If \code{TRUE}, plot the
+#'   weights or contributions.
+#' @param plot_type \code{["bars"]} A character vector. Values starting with
+#'   \code{"b"} use bars; values starting with \code{"p"} use points. Other
+#'   values default to bars.
+#' @param methods_names \code{[NULL]} An optional character vector with one
+#'   label per object. Explicit labels take precedence. If \code{NULL}, use
+#'   \code{names(obj_list)}. Unnamed or missing entries receive positional
+#'   labels such as \code{M1} or \code{M2}. These labels appear in the plot and,
+#'   when \code{col_short_names = FALSE}, in the table column names.
+#' @param x_axis_var_names \code{[FALSE]} A logical value. If \code{TRUE}, show
+#'   variable names on the x axis of the weights plot.
+#' @param col_grouplines \code{["black"]} A character scalar. Color of the
+#'   vertical group lines.
+#' @param color_scale \code{["ggplot"]} A character vector. Color palette for
+#'   bar plots. Accepted values are \code{"ggplot"}, \code{"cbb"},
+#'   \code{"printsafe"}, and \code{"bw"}.
+#' @param col_short_names \code{[TRUE]} A logical value. If \code{TRUE}, use
+#'   short component names such as \code{C1.M1}; otherwise, use names such as
+#'   \code{C1.object_name}.
+#' @param print_tables \code{[TRUE]} A logical value. If \code{FALSE}, suppress
+#'   all table printing. Takes priority over \code{print_weights} and
+#'   \code{print_summary}.
+#' @param print_weights \code{[FALSE]} A logical value. If \code{TRUE}, print
+#'   the weights or contributions table.
+#' @param print_summary \code{[TRUE]} A logical value. If \code{TRUE}, print the
+#'   summary statistics table when \code{print_tables = TRUE}.
+#' @param show_plot \code{[TRUE]} A logical value. If \code{TRUE}, show the
+#'   weights or contributions plot.
+#' @param return_tables \code{[FALSE]} A logical value. If \code{TRUE}, return
+#'   the weights or contributions matrix and the raw summary matrix.
+#' @param return_plot \code{[FALSE]} A logical value. If \code{TRUE}, return the
+#'   weights or contributions plot.
 #'
 #' @return Invisibly returns \code{NULL} by default. If
 #'   \code{return_tables = TRUE}, returns a list containing the comparison

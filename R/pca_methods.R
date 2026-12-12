@@ -107,32 +107,28 @@ change_sign.pca = function(object, ...) {
 #'
 #' @param pca_fit An object of class `"eigvals"`, as returned by
 #'   [eigvals()], or of class `"pca"`, as returned by [pca()].
-#' @param n_vars An integer scalar or `NULL` (default `NULL`). Number of
-#'   variables. If `NULL`,
-#'   obtain it from `pca_fit$n_vars` for `"eigvals"` objects or from the
-#'   number of rows of `pca_fit$weights` for `"pca"` objects.
-#' @param n_obs An integer scalar or `NULL` (default `NULL`). Number of
-#'   observations. If `NULL`,
-#'   obtain it from `pca_fit$n_obs`.
-#' @param gamma A positive numeric scalar or `NULL` (default `NULL`).
-#'   Ratio of observations to variables. If `NULL`,
-#'   use `n_obs / n_vars`.
-#' @param cor A logical scalar (default `TRUE`). If `TRUE`, use the
+#' @param n_vars \code{[NULL]} An integer scalar or `NULL`. Number of variables.
+#'   If `NULL`, obtain it from `pca_fit$n_vars` for `"eigvals"` objects or from
+#'   the number of rows of `pca_fit$weights` for `"pca"` objects.
+#' @param n_obs \code{[NULL]} An integer scalar or `NULL`. Number of
+#'   observations. If `NULL`, obtain it from `pca_fit$n_obs`.
+#' @param gamma \code{[NULL]} A positive numeric scalar or `NULL`. Ratio of
+#'   observations to variables. If `NULL`, use `n_obs / n_vars`.
+#' @param cor \code{[TRUE]} A logical scalar. If `TRUE`, use the
 #'   correlation-matrix reference: set `common_var = 1` and scale the
-#'   theoretical quantiles to sum to `n_vars`. If `FALSE`, retain the
-#'   covariance scale specified by `common_var`.
-#' @param common_var A positive numeric scalar or `NULL` (default `NULL`).
-#'   Assumed common population variance for the Marchenko--Pastur quantiles.
-#'   Required when `cor = FALSE`; set to 1 when `cor = TRUE`.
-#' @param n_plot An integer scalar or `NULL` (default `NULL`). Number of
-#'   leading eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
-#' @param n_fitline An integer scalar or `NULL` (default `NULL`: no line).
-#'   Zero also omits the line. If positive, fit a line using
-#'   the last `n_fitline` points. If negative, exclude the largest
-#'   `abs(n_fitline)` points.
-#' @param addtitle A logical scalar (default `TRUE`). Add a title.
-#' @param show_plot A logical scalar (default `TRUE`). Print the plot.
-#' @param return_plot A logical scalar (default `FALSE`). Return the plot.
+#'   theoretical quantiles to sum to `n_vars`. If `FALSE`, retain the covariance
+#'   scale specified by `common_var`.
+#' @param common_var \code{[NULL]} A positive numeric scalar or `NULL`. Assumed
+#'   common population variance for the Marchenko--Pastur quantiles. Required
+#'   when `cor = FALSE`; set to 1 when `cor = TRUE`.
+#' @param n_plot \code{[NULL]} An integer scalar or `NULL`. Number of leading
+#'   eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
+#' @param n_fitline \code{[NULL]} An integer scalar or `NULL`. \code{NULL} or
+#'   zero omits the line. If positive, fit a line using the last `n_fitline`
+#'   points. If negative, exclude the largest `abs(n_fitline)` points.
+#' @param addtitle \code{[TRUE]} A logical scalar. Add a title.
+#' @param show_plot \code{[TRUE]} A logical scalar. Print the plot.
+#' @param return_plot \code{[FALSE]} A logical scalar. Return the plot.
 #' @details
 #' The Marchenko--Pastur distribution depends on the ratio of variables to
 #' observations. The `gamma` argument uses its reciprocal, `n_obs / n_vars`,
@@ -218,8 +214,8 @@ pca_full_rank = function(pca_fit) {
 #' Shared engine of the `mp_qqplot()` methods.
 #'
 #' @param eigenvalues A numeric vector of eigenvalues in decreasing order.
-#' @param what A character scalar. Name of the object used in error
-#'   messages.
+#' @param what \code{["pca_fit"]} A character scalar. Name of the object used in
+#'   error messages.
 #' @inheritParams mp_qqplot
 #' @return See [mp_qqplot()].
 #' @noRd
@@ -356,12 +352,12 @@ stop("n_vars must be a positive integer.", call. = FALSE)
 #'
 #' @param pca_fit An object of class `"eigvals"`, as returned by
 #'   [eigvals()], or of class `"pca"`, as returned by [pca()].
-#' @param n_plot An integer scalar or `NULL` (default `NULL`). Number of
-#'   leading eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
-#' @param ylab A character scalar (default `"eigenvalues"`). Y-axis label.
-#' @param addtitle A logical scalar (default `TRUE`). Add a title.
-#' @param show_plot A logical scalar (default `TRUE`). Print the plot.
-#' @param return_plot A logical scalar (default `FALSE`). Return the plot.
+#' @param n_plot \code{[NULL]} An integer scalar or `NULL`. Number of leading
+#'   eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
+#' @param ylab \code{["eigenvalues"]} A character scalar. Y-axis label.
+#' @param addtitle \code{[TRUE]} A logical scalar. Add a title.
+#' @param show_plot \code{[TRUE]} A logical scalar. Print the plot.
+#' @param return_plot \code{[FALSE]} A logical scalar. Return the plot.
 #'
 #' @examples
 #' data(holzinger)
@@ -406,8 +402,8 @@ scree_plot.pca = function(
 #' Shared engine of the `scree_plot()` methods.
 #'
 #' @param eigenvalues A numeric vector of eigenvalues in decreasing order.
-#' @param what A character scalar. Name of the object used in error
-#'   messages.
+#' @param what \code{["pca_fit"]} A character scalar. Name of the object used in
+#'   error messages.
 #' @inheritParams scree_plot
 #' @return See [scree_plot()].
 #' @noRd
@@ -474,29 +470,29 @@ scree_plot_values = function(
 #'
 #' @param eigenvalues A numeric vector of eigenvalues in decreasing order, or
 #'   an object returned by [pca()].
-#' @param p An integer scalar or `NULL` (default `NULL`). Number of
-#'   variables. If `NULL`, use the weight-matrix row count for a PCA object,
-#'   or the number of supplied eigenvalues for a numeric vector.
+#' @param p \code{[NULL]} An integer scalar or `NULL`. Number of variables. If
+#'   `NULL`, use the weight-matrix row count for a PCA object, or the number of
+#'   supplied eigenvalues for a numeric vector.
 #' @param n An integer scalar with no default. Number of observations.
 #'   For a PCA object, it can be omitted if stored in the object. For a
 #'   numeric vector, it is required unless `gamma` is supplied.
 #' @param gamma A positive numeric scalar with no default. Ratio of
 #'   observations to variables. If omitted, use `n / p`, or infer the
 #'   counts from a supplied PCA object.
-#' @param cor A logical scalar (default `TRUE`). Passed to [mp_qqplot()]
-#'   for PCA-object input. Ignored for numeric-vector input, which always
-#'   scales the theoretical quantiles to sum to `p`.
-#' @param common_var A positive numeric scalar (default `1`). Assumed
-#'   common population variance. Passed to [mp_qqplot()] for PCA objects.
-#'   For numeric vectors, its scale is removed by the normalization to `p`.
-#' @param n_plot An integer scalar or `NULL` (default `NULL`). Number of
-#'   leading eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
-#' @param n_fitline An integer scalar or `NULL` (default `NULL`: no line).
-#'   Zero also omits the line. If positive, fit a line using the last `n_fitline` points. If negative, exclude the largest
-#'   `abs(n_fitline)` points.
-#' @param addtitle A logical scalar (default `TRUE`). Add a title.
-#' @param show_plot A logical scalar (default `TRUE`). Print the plot.
-#' @param return_plot A logical scalar (default `FALSE`). Return the plot.
+#' @param cor \code{[TRUE]} A logical scalar. Passed to [mp_qqplot()] for
+#'   PCA-object input. Ignored for numeric-vector input, which always scales the
+#'   theoretical quantiles to sum to `p`.
+#' @param common_var \code{[1]} A positive numeric scalar. Assumed common
+#'   population variance. Passed to [mp_qqplot()] for PCA objects. For numeric
+#'   vectors, its scale is removed by the normalization to `p`.
+#' @param n_plot \code{[NULL]} An integer scalar or `NULL`. Number of leading
+#'   eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
+#' @param n_fitline \code{[NULL]} An integer scalar or `NULL`. \code{NULL} or
+#'   zero omits the line. If positive, fit a line using the last `n_fitline`
+#'   points. If negative, exclude the largest `abs(n_fitline)` points.
+#' @param addtitle \code{[TRUE]} A logical scalar. Add a title.
+#' @param show_plot \code{[TRUE]} A logical scalar. Print the plot.
+#' @param return_plot \code{[FALSE]} A logical scalar. Return the plot.
 #'
 #' @return If `return_plot = TRUE`, a `ggplot` object; otherwise `NULL`
 #'   invisibly.
@@ -616,12 +612,12 @@ wachter_qqplot = function(
 #'
 #' @param eigenvalues A numeric vector of eigenvalues, or an object returned
 #'   by [pca()].
-#' @param n_plot An integer scalar or `NULL` (default `NULL`). Number of
-#'   leading eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
-#' @param ylab A character scalar (default `"eigenvalues"`). Y-axis label.
-#' @param addtitle A logical scalar (default `TRUE`). Add a title.
-#' @param show_plot A logical scalar (default `TRUE`). Print the plot.
-#' @param return_plot A logical scalar (default `FALSE`). Return the plot.
+#' @param n_plot \code{[NULL]} An integer scalar or `NULL`. Number of leading
+#'   eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
+#' @param ylab \code{["eigenvalues"]} A character scalar. Y-axis label.
+#' @param addtitle \code{[TRUE]} A logical scalar. Add a title.
+#' @param show_plot \code{[TRUE]} A logical scalar. Print the plot.
+#' @param return_plot \code{[FALSE]} A logical scalar. Return the plot.
 #'
 #' @return If `return_plot = TRUE`, a `ggplot` object; otherwise `NULL`
 #'   invisibly.

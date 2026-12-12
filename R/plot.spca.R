@@ -3,10 +3,10 @@
 #'
 #' Return the ggplot2 theme used by SPCA bar plots.
 #'
-#' @param legend_position A character scalar (default \code{"bottom"}). Legend
-#'   position passed to ggplot2.
-#' @param grid_type A character scalar (default \code{"horizontal"}). Grid type
-#'   for the plot. Supported values are \code{"horizontal"} and \code{"none"}.
+#' @param legend_position \code{["bottom"]} A character scalar. Legend position
+#'   passed to ggplot2.
+#' @param grid_type \code{["horizontal"]} A character scalar. Grid type for the
+#'   plot. Supported values are \code{"horizontal"} and \code{"none"}.
 #'
 #' @return A ggplot2 theme object.
 #' @noRd
@@ -44,8 +44,8 @@ spca_bar_theme = function(legend_position = "bottom",
 #' Return the ggplot2 theme used by SPCA circular bar plots.
 #'
 #' @param legend_position A character scalar. Legend position passed to ggplot2.
-#' @param grid_type A character scalar (default \code{"horizontal"}). Grid type
-#'   for the plot. Supported values are \code{"horizontal"}, \code{"full"}, and
+#' @param grid_type \code{["horizontal"]} A character scalar. Grid type for the
+#'   plot. Supported values are \code{"horizontal"}, \code{"full"}, and
 #'   \code{"none"}. Full grids are reduced to horizontal grids for circular
 #'   plots.
 #'
@@ -125,8 +125,8 @@ spca_tile_palette = function() {
 #' @param color_scale A character vector. The first element is used. Supported
 #'   values are \code{"ggplot"}, \code{"cbb"}, \code{"printsafe"}, and
 #'   \code{"bw"}.
-#' @param pc_weights A numeric matrix or \code{NULL} (default \code{NULL}).
-#'   Optional PCA weights used to select a two-color comparison palette.
+#' @param pc_weights \code{[NULL]} A numeric matrix or \code{NULL}. Optional PCA
+#'   weights used to select a two-color comparison palette.
 #'
 #' @return A character vector of colors, \code{NULL}, or the supplied
 #'   \code{color_scale}.
@@ -168,10 +168,10 @@ spca_fill_palette = function(color_scale, pc_weights = NULL) {
 #' @param pl A ggplot object.
 #' @param color_scale A character vector. The first element is used.
 #' @param data_df A data frame used to create the plot.
-#' @param variable_groups A vector, factor, or \code{NULL} (default
-#'   \code{NULL}). Optional variable-group labels.
-#' @param pc_weights A numeric matrix or \code{NULL} (default \code{NULL}).
-#'   Optional PCA weights.
+#' @param variable_groups \code{[NULL]} A vector, factor, or \code{NULL}.
+#'   Optional variable-group labels.
+#' @param pc_weights \code{[NULL]} A numeric matrix or \code{NULL}. Optional PCA
+#'   weights.
 #'
 #' @return A ggplot object.
 #' @noRd
@@ -702,34 +702,30 @@ if (is.null(controls)) {
 #' variables are plotted, regardless of \code{only_nonzero}.
 #'
 #' @param x An object of class \code{spca} or \code{pca}.
-#' @param n_plot An integer scalar or \code{NULL} (default \code{NULL}). Number
-#'   of components to plot. If \code{NULL}, all components in \code{x} are
-#'   plotted.
-#' @param plot_type A character vector (default first element \code{"bars"}).
-#'   Plot type. Accepted values are \code{"bars"}, \code{"circular"}, and
-#'   \code{"heatmap"}. The first character is enough for matching.
-#' @param contributions A logical value (default \code{TRUE}). If \code{TRUE},
-#'   plot percentage contributions; otherwise, plot L2 unit weights.
-#' @param only_nonzero A logical value (default \code{TRUE}). If \code{TRUE},
-#'   plot only variables with at least one nonzero weight.
-#' @param pc_weights A numeric matrix, data frame, or \code{NULL} (default
-#'   \code{NULL}). Optional PCA weights or contributions to plot together with
-#'   the SPCA values for comparison.
-#' @param variable_groups A vector, factor, or \code{NULL} (default
-#'   \code{NULL}). Optional grouping variable of length \eqn{p}, where \eqn{p}
-#'   is the number of variables. If supplied, bars or tiles are colored by group
-#'   instead of by component.
-#' @param plot_title A character scalar or \code{NULL} (default \code{NULL}).
-#'   Optional plot title.
-#' @param return_plot A logical value (default \code{FALSE}). If \code{TRUE},
-#'   return the ggplot2 object.
-#' @param show_plot A logical value (default \code{TRUE}). If \code{TRUE}, print
-#'   the plot.
-#' @param controls A list of graphical controls (default described below).
-#'   Supported entries are \code{color_scale}, \code{variable_names},
-#'   \code{legend_position}, \code{grid_type}, \code{facet_labels},
-#'   \code{legend_title}, \code{x_axis_lab}, \code{adjust_labels_circ},
-#'   \code{flip_heatmap}, and \code{heatmap_color_range}.
+#' @param n_plot \code{[NULL]} An integer scalar or \code{NULL}. Number of
+#'   components to plot. If \code{NULL}, all components in \code{x} are plotted.
+#' @param plot_type \code{["bars"]} A character vector. Plot type. Accepted
+#'   values are \code{"bars"}, \code{"circular"}, and \code{"heatmap"}. The
+#'   first character is enough for matching.
+#' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, plot
+#'   percentage contributions; otherwise, plot L2 unit weights.
+#' @param only_nonzero \code{[TRUE]} A logical value. If \code{TRUE}, plot only
+#'   variables with at least one nonzero weight.
+#' @param pc_weights \code{[NULL]} A numeric matrix, data frame, or \code{NULL}.
+#'   Optional PCA weights or contributions to plot together with the SPCA values
+#'   for comparison.
+#' @param variable_groups \code{[NULL]} A vector, factor, or \code{NULL}.
+#'   Optional grouping variable of length \eqn{p}, where \eqn{p} is the number
+#'   of variables. If supplied, bars or tiles are colored by group instead of by
+#'   component.
+#' @param plot_title \code{[NULL]} A character scalar or \code{NULL}. Optional
+#'   plot title.
+#' @param return_plot \code{[FALSE]} A logical value. If \code{TRUE}, return the
+#'   ggplot2 object.
+#' @param show_plot \code{[TRUE]} A logical value. If \code{TRUE}, print the
+#'   plot.
+#' @param controls \code{[list(...)]} A list of graphical controls. See the
+#'   individual settings below.
 #' @param ... Further arguments. These are currently unused and trigger an error
 #'   if supplied.
 #'
@@ -739,38 +735,36 @@ if (is.null(controls)) {
 #'
 #' The entries in \code{controls} are:
 #' \itemize{
-#' \item \code{color_scale}: a character vector (default first element
-#'   \code{"ggplot"}). Accepted values are \code{"ggplot"}, \code{"cbb"},
-#'   \code{"printsafe"}, and \code{"bw"}. \code{"cbb"} is colorblind-friendly
-#'   with black, \code{"printsafe"} is colorblind- and printer-friendly,
-#'   \code{"bw"} uses gray tones, and \code{"ggplot"} uses the default ggplot2
-#'   scale.
-#' \item \code{variable_names}: a character vector or \code{"auto"} or 
-#'   \code{"none"} (default \code{"none"}). If \code{"auto"}, row names of the
-#'   weight matrix are used as variable names; if row names are missing, no
-#'   variable names are printed. \code{NULL} is a deprecated alias for
-#'   \code{"auto"} retained for backward compatibility; using it emits a warning
-#'   to use \code{"auto"} instead. If set to \code{"none"}, variable names are
-#'   not shown. If a character vector of length \eqn{p} is supplied, it is used 
-#'   as the variable names.
-#' \item \code{legend_position}: a character vector (default first element
-#'   \code{"none"}). Accepted values are \code{"none"}, \code{"bottom"},
-#'   \code{"right"}, \code{"top"}, and \code{"left"}.
-#' \item \code{grid_type}: a character vector (default first element
-#'   \code{"horizontal"}). Accepted values are \code{"horizontal"},
-#'   \code{"full"}, and \code{"none"}.
-#' \item \code{facet_labels}: a character vector or \code{NULL} (default
-#'   \code{NULL}). Optional facet labels for components.
-#' \item \code{legend_title}: a character scalar or \code{NULL} (default
-#'   \code{NULL}). Optional legend title.
-#' \item \code{x_axis_lab}: a character scalar (default \code{"variables"}).
-#'   Label for the x axis.
-#' \item \code{adjust_labels_circ}: a numeric vector or \code{NULL} (default
-#'   \code{NULL}). Optional angular adjustments for circular plot labels.
-#' \item \code{flip_heatmap}: a logical value (default \code{FALSE}). If
-#'   \code{TRUE}, flip the heatmap axes.
-#' \item \code{heatmap_color_range}: a character vector (default first element
-#'   \code{"values"}). Accepted values are \code{"values"} and \code{"unit"}.
+#' \item \code{color_scale} \code{["ggplot"]} a character vector. Accepted
+#'   values are \code{"ggplot"}, \code{"cbb"}, \code{"printsafe"}, and
+#'   \code{"bw"}. \code{"cbb"} is colorblind-friendly with black,
+#'   \code{"printsafe"} is colorblind- and printer-friendly, \code{"bw"} uses
+#'   gray tones, and \code{"ggplot"} uses the default ggplot2 scale.
+#' \item \code{variable_names} \code{["none"]} a character vector or
+#'   \code{"auto"} or  \code{"none"}. If \code{"auto"}, row names of the weight
+#'   matrix are used as variable names; if row names are missing, no variable
+#'   names are printed. \code{NULL} is a deprecated alias for \code{"auto"}
+#'   retained for backward compatibility; using it emits a warning to use
+#'   \code{"auto"} instead. If set to \code{"none"}, variable names are not
+#'   shown. If a character vector of length \eqn{p} is supplied, it is used as
+#'   the variable names.
+#' \item \code{legend_position} \code{["none"]} a character vector. Accepted
+#'   values are \code{"none"}, \code{"bottom"}, \code{"right"}, \code{"top"},
+#'   and \code{"left"}.
+#' \item \code{grid_type} \code{["horizontal"]} a character vector. Accepted
+#'   values are \code{"horizontal"}, \code{"full"}, and \code{"none"}.
+#' \item \code{facet_labels} \code{[NULL]} a character vector or \code{NULL}.
+#'   Optional facet labels for components.
+#' \item \code{legend_title} \code{[NULL]} a character scalar or \code{NULL}.
+#'   Optional legend title.
+#' \item \code{x_axis_lab} \code{["variables"]} a character scalar. Label for
+#'   the x axis.
+#' \item \code{adjust_labels_circ} \code{[NULL]} a numeric vector or
+#'   \code{NULL}. Optional angular adjustments for circular plot labels.
+#' \item \code{flip_heatmap} \code{[FALSE]} a logical value. If \code{TRUE},
+#'   flip the heatmap axes.
+#' \item \code{heatmap_color_range} \code{["values"]} a character vector.
+#'   Accepted values are \code{"values"} and \code{"unit"}.
 #' }
 #'
 #' When variable groups are supplied, a legend is needed to identify the groups;

@@ -37,27 +37,28 @@ aggregate_by_group(
 
 \item{variable_groups}{A vector or factor with one group label per variable.}
 
-\item{cols}{An integer vector selecting components. If a single positive
-integer is supplied, components \code{1:cols} are included.
-If \code{NULL}, all components are included.}
+\item{cols}{\code{[NULL]} An integer vector selecting components. If a single
+positive integer is supplied, components \code{1:cols} are included. If
+\code{NULL}, all components are included.}
 
-\item{only_nonzero}{A logical value indicating whether to omit
-variable_groups whose
-values are zero in every selected component.}
+\item{only_nonzero}{\code{[TRUE]} A logical value indicating whether to omit
+variable_groups whose values are zero in every selected component.}
 
-\item{contributions}{A logical value. If \code{TRUE}, aggregate percentage
-contributions; otherwise, aggregate weights.}
+\item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, aggregate
+percentage contributions; otherwise, aggregate weights.}
 
-\item{digits}{Number of digits used in printed output.}
+\item{digits}{\code{[ifelse(contributions,1,3)]} Number of digits used in
+printed output.}
 
-\item{print_table}{A logical value indicating whether to print the table.}
+\item{print_table}{\code{[TRUE]} A logical value indicating whether to print
+the table.}
 
-\item{return_table}{A logical value indicating whether to return the table
-visibly.}
+\item{return_table}{\code{[FALSE]} A logical value indicating whether to
+return the table visibly.}
 
-\item{spca_obj}{Deprecated alias for \code{object} (default \code{NULL}).
-Supply only one of \code{object} and \code{spca_obj}. Using the old
-argument name issues a warning.}
+\item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
+one of \code{object} and \code{spca_obj}. Using the old argument name
+issues a warning.}
 
 \item{...}{Additional arguments passed to \code{aggregate_by_group.spca}.}
 }

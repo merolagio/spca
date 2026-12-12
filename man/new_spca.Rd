@@ -16,26 +16,26 @@ new_spca(
 \arguments{
 \item{A}{A numeric matrix of weights.}
 
-\item{S}{A numeric covariance or correlation matrix (default \code{NULL}).
-If \code{NULL}, \code{X} is used to estimate the covariance matrix.}
+\item{S}{\code{[NULL]} A numeric covariance or correlation matrix. If
+\code{NULL}, \code{X} is used to estimate the covariance matrix.}
 
-\item{X}{A numeric data matrix or data frame (default \code{NULL}). Used to
-compute \code{S} when \code{S = NULL}, and to compute scores when supplied.
-At least one of \code{S} or \code{X} must be provided.}
+\item{X}{\code{[NULL]} A numeric data matrix or data frame. Used to compute
+\code{S} when \code{S = NULL}, and to compute scores when supplied. At
+least one of \code{S} or \code{X} must be provided.}
 
-\item{method_name}{A character scalar or \code{NULL} (default \code{NULL}).
-Name of the method used to compute the weights.}
+\item{method_name}{\code{[NULL]} A character scalar or \code{NULL}. Name of
+the method used to compute the weights.}
 
-\item{fat_matrix}{A logical value or \code{NULL} (default \code{NULL}).
-If \code{NULL}, observation-space calculations are used when \code{S} is
-not supplied and \code{X} has more columns than rows. \code{TRUE} forces
-them (requires \code{X} and \code{S = NULL}); \code{FALSE} uses the
+\item{fat_matrix}{\code{[NULL]} A logical value or \code{NULL}. If
+\code{NULL}, observation-space calculations are used when \code{S} is not
+supplied and \code{X} has more columns than rows. \code{TRUE} forces them
+(requires \code{X} and \code{S = NULL}); \code{FALSE} uses the
 covariance-matrix calculations.}
 
-\item{pca_obj}{An optional object of class \code{pca}, fitted to the same
-centered (and possibly scaled) variables. Its weights and variances are
-reused, so no eigendecomposition is computed. It must contain at least as
-many components as \code{A} has columns.}
+\item{pca_obj}{\code{[NULL]} An optional object of class \code{pca}, fitted
+to the same centered (and possibly scaled) variables. Its weights and
+variances are reused, so no eigendecomposition is computed. It must contain
+at least as many components as \code{A} has columns.}
 }
 \value{
 An \code{spca} object.

@@ -4,46 +4,46 @@
 #' \code{spca} object, so that it can be used with \code{spca} methods.
 #'
 #' @param M A data matrix, correlation matrix, or covariance matrix.
-#' @param n_comps An integer scalar or \code{NULL} (default \code{NULL}).
-#'   Number of components to retain. If \code{NULL}, all components are retained
-#'   up to the maximum allowed by the selected backend.
-#' @param center_data A logical value (default \code{FALSE}). If \code{TRUE},
-#'   center variables to zero mean. If \code{M} is detected as a data matrix and
-#'   any column mean is nonzero, centering is performed automatically.
-#' @param scale_data A logical value (default \code{FALSE}). If \code{TRUE},
-#'   scale variables.
-#' @param fat_matrix A logical value or \code{NULL} (default \code{NULL}). If
+#' @param n_comps \code{[NULL]} An integer scalar or \code{NULL}. Number of
+#'   components to retain. If \code{NULL}, all components are retained up to the
+#'   maximum allowed by the selected backend.
+#' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
+#'   variables to zero mean. If \code{M} is detected as a data matrix and any
+#'   column mean is nonzero, centering is performed automatically.
+#' @param scale_data \code{[FALSE]} A logical value. If \code{TRUE}, scale
+#'   variables.
+#' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
 #'   \code{NULL}, the backend is selected automatically: data matrices with
 #'   \eqn{n < p} use the fat backend and all other inputs use the tall backend.
 #'   If \code{TRUE}, request the fat backend. If \code{FALSE}, use the tall
 #'   backend. Covariance and correlation matrices always use the tall backend.
-#' @param screeplot A logical value (default \code{TRUE}). If \code{TRUE},
-#'   produce a scree plot.
-#' @param qq_plot A logical value (default \code{FALSE}). If \code{TRUE},
-#'   produce a Wachter qq-plot with \code{\link{mp_qqplot}}.
-#' @param n_obs An integer scalar or \code{NULL} (default \code{NULL}).
-#'   Number of rows in the original data set. Required when
-#'   \code{qq_plot = TRUE} and \code{M} is a covariance or correlation
-#'   matrix. If not available, the Wachter qq-plot cannot be produced.
-#' @param neigen_toplot An integer scalar or \code{NULL} (default
-#'   \code{NULL}). Number of eigenvalues to show in diagnostic plots. If
-#'   \code{NULL}, all available eigenvalues are shown.
-#' @param cor A logical value (default \code{TRUE}); the diagnostic plot uses \code{common_var} for the
-#'   Marchenko--Pastur quantiles.
-#' @param common_var A positive numeric scalar or \code{NULL} (default
-#'   \code{NULL}). Common population variance assumed for the Wachter
-#'   qq-plot. Required when \code{qq_plot = TRUE} and \code{cor = FALSE}.
-#'   When \code{cor = TRUE}, the reference variance is set to 1.
-#' @param pm A logical value (default \code{TRUE}). If \code{TRUE}, compute
-#'   only the \code{n_comps} leading eigenpairs with the Spectra truncated
-#'   eigensolver. For a data matrix the cross product is never formed. A
-#'   full dense eigendecomposition is used instead when \code{n_comps} is at
-#'   least half the number of variables (or observations, for the fat
-#'   backend), or when this number is smaller than 25. If \code{FALSE},
-#'   always use a full dense eigendecomposition.
-#' @param eps_pm Ignored; kept for backward compatibility. Spectra uses a
-#'   fixed tolerance of \code{1e-10}.
-#' @param maxiter_pm Ignored; kept for backward compatibility.
+#' @param screeplot \code{[TRUE]} A logical value. If \code{TRUE}, produce a
+#'   scree plot.
+#' @param qq_plot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
+#'   Wachter qq-plot with \code{\link{mp_qqplot}}.
+#' @param n_obs \code{[NULL]} An integer scalar or \code{NULL}. Number of rows
+#'   in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
+#'   is a covariance or correlation matrix. If not available, the Wachter
+#'   qq-plot cannot be produced.
+#' @param neigen_toplot \code{[NULL]} An integer scalar or \code{NULL}. Number
+#'   of eigenvalues to show in diagnostic plots. If \code{NULL}, all available
+#'   eigenvalues are shown.
+#' @param cor \code{[TRUE]} A logical value; the diagnostic plot uses
+#'   \code{common_var} for the Marchenko--Pastur quantiles.
+#' @param common_var \code{[NULL]} A positive numeric scalar or \code{NULL}.
+#'   Common population variance assumed for the Wachter qq-plot. Required when
+#'   \code{qq_plot = TRUE} and \code{cor = FALSE}. When \code{cor = TRUE}, the
+#'   reference variance is set to 1.
+#' @param pm \code{[TRUE]} A logical value. If \code{TRUE}, compute only the
+#'   \code{n_comps} leading eigenpairs with the Spectra truncated eigensolver.
+#'   For a data matrix the cross product is never formed. A full dense
+#'   eigendecomposition is used instead when \code{n_comps} is at least half the
+#'   number of variables (or observations, for the fat backend), or when this
+#'   number is smaller than 25. If \code{FALSE}, always use a full dense
+#'   eigendecomposition.
+#' @param eps_pm \code{[1e-4]} Ignored; kept for backward compatibility. Spectra
+#'   uses a fixed tolerance of \code{1e-10}.
+#' @param maxiter_pm \code{[1000]} Ignored; kept for backward compatibility.
 #'
 #' @return An \code{pca_object} which is the same as an \code{\link{spca_object}} with an additional \code{eigenvalues} vector
 #'  containing the eigenvalues of the covariance (or correlation) matrix and
@@ -286,8 +286,8 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
 #'
 #' Return the ggplot2 theme used by the PCA diagnostic plots.
 #'
-#' @param base_size A numeric scalar (default \code{12}). Base font size.
-#' @param base_family A character scalar (default \code{""}). Base font family.
+#' @param base_size \code{[12]} A numeric scalar. Base font size.
+#' @param base_family \code{[""]} A character scalar. Base font family.
 #'
 #' @return A ggplot2 theme object.
 #' @noRd

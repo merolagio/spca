@@ -11,11 +11,11 @@ show_contributions_spca(spca_obj, cols = NULL, return_list = FALSE)
 \arguments{
 \item{spca_obj}{An spca object}
 
-\item{cols}{A vector containing the indices of the loadings to be shown.  Can
-be a single value. if missing all loadings are shown: If an integer is
-passed, only that dimension will be returned.}
+\item{cols}{\code{[NULL]} A vector containing the indices of the loadings to
+be shown.  Can be a single value. if missing all loadings are shown: If an
+integer is passed, only that dimension will be returned.}
 
-\item{return_list}{Logical: if \code{TRUE} the list is returned}
+\item{return_list}{\code{[FALSE]} Logical: if \code{TRUE} the list is returned}
 }
 \description{
 Shows the non-zero contributions separately for each component (Deprecated).

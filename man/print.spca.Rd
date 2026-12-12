@@ -25,32 +25,31 @@
 \item{...}{Further arguments. These are currently unused and trigger an error
 if supplied.}
 
-\item{cols}{An integer vector or \code{NULL} (default \code{NULL}).
-Components to print. If \code{NULL}, all components are printed. If a
-single integer is supplied, components \code{1:cols} are printed.}
+\item{cols}{\code{[NULL]} An integer vector or \code{NULL}. Components to
+print. If \code{NULL}, all components are printed. If a single integer is
+supplied, components \code{1:cols} are printed.}
 
-\item{only_nonzero}{A logical value (default \code{TRUE}). If \code{TRUE},
-print only variables with at least one weight or contribution whose
-absolute value is greater than or equal to \code{thresh_card}.}
+\item{only_nonzero}{\code{[TRUE]} A logical value. If \code{TRUE}, print only
+variables with at least one weight or contribution whose absolute value is
+greater than or equal to \code{thresh_card}.}
 
-\item{contributions}{A logical value (default \code{TRUE}). If \code{TRUE},
-print weights scaled to unit \eqn{L_1} norm as percentage contributions;
+\item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, print
+weights scaled to unit \eqn{L_1} norm as percentage contributions;
 otherwise, print L2 unit weights.}
 
-\item{digits}{An integer scalar (default \code{3}). Number of decimal places
-used when printing weights. Contributions are printed as percentages with
-one decimal place.}
+\item{digits}{\code{[3]} An integer scalar. Number of decimal places used
+when printing weights. Contributions are printed as percentages with one
+decimal place.}
 
-\item{thresh_card}{A numeric scalar (default \code{1e-07}). Values with
-absolute magnitude below this threshold are treated as zero in the printed
-table.}
+\item{thresh_card}{\code{[1e-7]} A numeric scalar. Values with absolute
+magnitude below this threshold are treated as zero in the printed table.}
 
-\item{return_table}{A logical value (default \code{FALSE}). If \code{TRUE},
-return the formatted character matrix.}
+\item{return_table}{\code{[FALSE]} A logical value. If \code{TRUE}, return
+the formatted character matrix.}
 
-\item{component_names}{A character vector or \code{NULL} (default
-\code{NULL}). Optional component names. If \code{NULL}, existing column
-names are used when available; otherwise default names are assigned.}
+\item{component_names}{\code{[NULL]} A character vector or \code{NULL}.
+Optional component names. If \code{NULL}, existing column names are used
+when available; otherwise default names are assigned.}
 }
 \value{
 If \code{return_table = TRUE}, returns the formatted character

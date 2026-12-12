@@ -22,9 +22,9 @@ wachter_qqplot(
 \item{eigenvalues}{A numeric vector of eigenvalues in decreasing order, or
 an object returned by \code{\link[=pca]{pca()}}.}
 
-\item{p}{An integer scalar or \code{NULL} (default \code{NULL}). Number of
-variables. If \code{NULL}, use the weight-matrix row count for a PCA object,
-or the number of supplied eigenvalues for a numeric vector.}
+\item{p}{\code{[NULL]} An integer scalar or \code{NULL}. Number of variables. If
+\code{NULL}, use the weight-matrix row count for a PCA object, or the number of
+supplied eigenvalues for a numeric vector.}
 
 \item{n}{An integer scalar with no default. Number of observations.
 For a PCA object, it can be omitted if stored in the object. For a
@@ -34,26 +34,26 @@ numeric vector, it is required unless \code{gamma} is supplied.}
 observations to variables. If omitted, use \code{n / p}, or infer the
 counts from a supplied PCA object.}
 
-\item{cor}{A logical scalar (default \code{TRUE}). Passed to \code{\link[=mp_qqplot]{mp_qqplot()}}
-for PCA-object input. Ignored for numeric-vector input, which always
-scales the theoretical quantiles to sum to \code{p}.}
+\item{cor}{\code{[TRUE]} A logical scalar. Passed to \code{\link[=mp_qqplot]{mp_qqplot()}} for
+PCA-object input. Ignored for numeric-vector input, which always scales the
+theoretical quantiles to sum to \code{p}.}
 
-\item{common_var}{A positive numeric scalar (default \code{1}). Assumed
-common population variance. Passed to \code{\link[=mp_qqplot]{mp_qqplot()}} for PCA objects.
-For numeric vectors, its scale is removed by the normalization to \code{p}.}
+\item{common_var}{\code{[1]} A positive numeric scalar. Assumed common
+population variance. Passed to \code{\link[=mp_qqplot]{mp_qqplot()}} for PCA objects. For numeric
+vectors, its scale is removed by the normalization to \code{p}.}
 
-\item{n_plot}{An integer scalar or \code{NULL} (default \code{NULL}). Number of
-leading eigenvalues. If \code{NULL}, use all stored or supplied eigenvalues.}
+\item{n_plot}{\code{[NULL]} An integer scalar or \code{NULL}. Number of leading
+eigenvalues. If \code{NULL}, use all stored or supplied eigenvalues.}
 
-\item{n_fitline}{An integer scalar or \code{NULL} (default \code{NULL}: no line).
-Zero also omits the line. If positive, fit a line using the last \code{n_fitline} points. If negative, exclude the largest
-\code{abs(n_fitline)} points.}
+\item{n_fitline}{\code{[NULL]} An integer scalar or \code{NULL}. \code{NULL} or
+zero omits the line. If positive, fit a line using the last \code{n_fitline}
+points. If negative, exclude the largest \code{abs(n_fitline)} points.}
 
-\item{addtitle}{A logical scalar (default \code{TRUE}). Add a title.}
+\item{addtitle}{\code{[TRUE]} A logical scalar. Add a title.}
 
-\item{show_plot}{A logical scalar (default \code{TRUE}). Print the plot.}
+\item{show_plot}{\code{[TRUE]} A logical scalar. Print the plot.}
 
-\item{return_plot}{A logical scalar (default \code{FALSE}). Return the plot.}
+\item{return_plot}{\code{[FALSE]} A logical scalar. Return the plot.}
 }
 \value{
 If \code{return_plot = TRUE}, a \code{ggplot} object; otherwise \code{NULL}

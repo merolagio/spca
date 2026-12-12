@@ -6,32 +6,32 @@
 #' qq-plot, and print the variance explained.
 #'
 #' @param M A data matrix, correlation matrix, or covariance matrix.
-#' @param center_data A logical value (default \code{FALSE}). If \code{TRUE},
-#'   center variables to zero mean. If \code{M} is detected as a data matrix and
-#'   any column mean is nonzero, centering is performed automatically.
-#' @param scale_data A logical value (default \code{FALSE}). If \code{TRUE},
-#'   scale variables to unit variance, so that the eigenvalues are those of
-#'   the correlation matrix.
-#' @param screeplot A logical value (default \code{TRUE}). If \code{TRUE},
-#'   produce a scree plot with \code{\link{scree_plot}}.
-#' @param qq_plot A logical value (default \code{FALSE}). If \code{TRUE},
-#'   produce a Wachter qq-plot with \code{\link{mp_qqplot}}.
-#' @param n_obs An integer scalar or \code{NULL} (default \code{NULL}).
-#'   Number of rows in the original data set. Required when
-#'   \code{qq_plot = TRUE} and \code{M} is a covariance or correlation
-#'   matrix. Ignored when \code{M} is a data matrix.
-#' @param neigen_toplot An integer scalar or \code{NULL} (default
-#'   \code{NULL}). Number of eigenvalues to show in the plots and in the
-#'   printout. If \code{NULL}, all eigenvalues are shown.
-#' @param cor A logical value (default \code{TRUE}). Passed to
-#'   \code{\link{mp_qqplot}}: if \code{TRUE}, the reference variance of the
-#'   Marchenko--Pastur quantiles is 1.
-#' @param common_var A positive numeric scalar or \code{NULL} (default
-#'   \code{NULL}). Common population variance assumed for the Wachter
-#'   qq-plot. Required when \code{qq_plot = TRUE} and \code{cor = FALSE}.
-#' @param print_vexp A logical value (default \code{FALSE}). If \code{TRUE},
-#'   print the eigenvalues with the proportions of variance explained and
-#'   cumulative variance explained.
+#' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
+#'   variables to zero mean. If \code{M} is detected as a data matrix and any
+#'   column mean is nonzero, centering is performed automatically.
+#' @param scale_data \code{[FALSE]} A logical value. If \code{TRUE}, scale
+#'   variables to unit variance, so that the eigenvalues are those of the
+#'   correlation matrix.
+#' @param screeplot \code{[TRUE]} A logical value. If \code{TRUE}, produce a
+#'   scree plot with \code{\link{scree_plot}}.
+#' @param qq_plot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
+#'   Wachter qq-plot with \code{\link{mp_qqplot}}.
+#' @param n_obs \code{[NULL]} An integer scalar or \code{NULL}. Number of rows
+#'   in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
+#'   is a covariance or correlation matrix. Ignored when \code{M} is a data
+#'   matrix.
+#' @param neigen_toplot \code{[NULL]} An integer scalar or \code{NULL}. Number
+#'   of eigenvalues to show in the plots and in the printout. If \code{NULL},
+#'   all eigenvalues are shown.
+#' @param cor \code{[TRUE]} A logical value. Passed to \code{\link{mp_qqplot}}:
+#'   if \code{TRUE}, the reference variance of the Marchenko--Pastur quantiles
+#'   is 1.
+#' @param common_var \code{[NULL]} A positive numeric scalar or \code{NULL}.
+#'   Common population variance assumed for the Wachter qq-plot. Required when
+#'   \code{qq_plot = TRUE} and \code{cor = FALSE}.
+#' @param print_vexp \code{[FALSE]} A logical value. If \code{TRUE}, print the
+#'   eigenvalues with the proportions of variance explained and cumulative
+#'   variance explained.
 #'
 #' @details For a data matrix \eqn{X} (centred, and scaled if requested),
 #'   the eigenvalues are those of the covariance matrix \eqn{X'X/(n - 1)},
@@ -215,8 +215,7 @@ mp_qqplot.eigvals = function(
 #'
 #' @param x An object of class \code{eigvals}, as returned by
 #'   \code{\link{eigvals}()}.
-#' @param digits An integer scalar (default \code{2}). Number of decimal
-#'   places.
+#' @param digits \code{[2]} An integer scalar. Number of decimal places.
 #' @param ... Further arguments. These are currently unused and trigger an
 #'   error if supplied.
 #'
@@ -250,15 +249,15 @@ print.eigvals = function(x, digits = 2, ...) {
 #'
 #' @param object An object of class \code{eigvals}, as returned by
 #'   \code{\link{eigvals}()}.
-#' @param cols An integer vector of eigenvalue indices or \code{NULL}
-#'   (default \code{NULL}: all eigenvalues). A single integer \code{k}
+#' @param cols \code{[NULL]} An integer vector of eigenvalue indices or
+#'   \code{NULL}. Use \code{NULL} for all eigenvalues. A single integer \code{k}
 #'   selects the first \code{k} eigenvalues.
-#' @param digits An integer scalar (default \code{1}). Number of decimal
-#'   places of the percentages. Eigenvalues are shown with one decimal.
-#' @param return_table A logical value (default \code{FALSE}). If
-#'   \code{TRUE}, return the numeric table (proportions, not percentages).
-#' @param print_table A logical value (default \code{TRUE}). If \code{TRUE},
-#'   print the formatted table.
+#' @param digits \code{[1]} An integer scalar. Number of decimal places of the
+#'   percentages. Eigenvalues are shown with one decimal.
+#' @param return_table \code{[FALSE]} A logical value. If \code{TRUE}, return
+#'   the numeric table (proportions, not percentages).
+#' @param print_table \code{[TRUE]} A logical value. If \code{TRUE}, print the
+#'   formatted table.
 #' @param ... Further arguments. These are currently unused and trigger an
 #'   error if supplied.
 #'
@@ -323,15 +322,15 @@ summary.eigvals = function(object, cols = NULL, digits = 1,
 #'
 #' @param x An object of class \code{eigvals}, as returned by
 #'   \code{\link{eigvals}()}.
-#' @param screeplot A logical value (default \code{TRUE}). Produce the scree
-#'   plot.
-#' @param qq_plot A logical value (default \code{FALSE}). Produce the
-#'   Wachter qq-plot.
-#' @param n_plot An integer scalar or \code{NULL} (default \code{NULL}).
-#'   Number of leading eigenvalues to plot. If \code{NULL}, all are plotted.
-#' @param n_fitline An integer scalar or \code{NULL} (default \code{NULL}:
-#'   no line). Passed to \code{\link{mp_qqplot}}.
-#' @param n_obs,cor,common_var Passed to \code{\link{mp_qqplot}}.
+#' @param screeplot \code{[TRUE]} A logical value. Produce the scree plot.
+#' @param qq_plot \code{[FALSE]} A logical value. Produce the Wachter qq-plot.
+#' @param n_plot \code{[NULL]} An integer scalar or \code{NULL}. Number of
+#'   leading eigenvalues to plot. If \code{NULL}, all are plotted.
+#' @param n_fitline \code{[NULL]} An integer scalar or \code{NULL}. Passed to
+#'   \code{\link{mp_qqplot}}. Use \code{NULL} to omit the line.
+#' @param n_obs \code{[NULL]} Passed to \code{\link{mp_qqplot}}.
+#' @param cor \code{[TRUE]} Passed to \code{\link{mp_qqplot}}.
+#' @param common_var \code{[NULL]} Passed to \code{\link{mp_qqplot}}.
 #' @param ... Further arguments. These are currently unused and trigger an
 #'   error if supplied.
 #'

@@ -52,41 +52,37 @@ mp_qqplot(
 \item{pca_fit}{An object of class \code{"eigvals"}, as returned by
 \code{\link[=eigvals]{eigvals()}}, or of class \code{"pca"}, as returned by \code{\link[=pca]{pca()}}.}
 
-\item{n_vars}{An integer scalar or \code{NULL} (default \code{NULL}). Number of
-variables. If \code{NULL},
-obtain it from \code{pca_fit$n_vars} for \code{"eigvals"} objects or from the
-number of rows of \code{pca_fit$weights} for \code{"pca"} objects.}
+\item{n_vars}{\code{[NULL]} An integer scalar or \code{NULL}. Number of variables.
+If \code{NULL}, obtain it from \code{pca_fit$n_vars} for \code{"eigvals"} objects or from
+the number of rows of \code{pca_fit$weights} for \code{"pca"} objects.}
 
-\item{n_obs}{An integer scalar or \code{NULL} (default \code{NULL}). Number of
-observations. If \code{NULL},
-obtain it from \code{pca_fit$n_obs}.}
+\item{n_obs}{\code{[NULL]} An integer scalar or \code{NULL}. Number of
+observations. If \code{NULL}, obtain it from \code{pca_fit$n_obs}.}
 
-\item{gamma}{A positive numeric scalar or \code{NULL} (default \code{NULL}).
-Ratio of observations to variables. If \code{NULL},
-use \code{n_obs / n_vars}.}
+\item{gamma}{\code{[NULL]} A positive numeric scalar or \code{NULL}. Ratio of
+observations to variables. If \code{NULL}, use \code{n_obs / n_vars}.}
 
-\item{cor}{A logical scalar (default \code{TRUE}). If \code{TRUE}, use the
+\item{cor}{\code{[TRUE]} A logical scalar. If \code{TRUE}, use the
 correlation-matrix reference: set \code{common_var = 1} and scale the
-theoretical quantiles to sum to \code{n_vars}. If \code{FALSE}, retain the
-covariance scale specified by \code{common_var}.}
+theoretical quantiles to sum to \code{n_vars}. If \code{FALSE}, retain the covariance
+scale specified by \code{common_var}.}
 
-\item{common_var}{A positive numeric scalar or \code{NULL} (default \code{NULL}).
-Assumed common population variance for the Marchenko--Pastur quantiles.
-Required when \code{cor = FALSE}; set to 1 when \code{cor = TRUE}.}
+\item{common_var}{\code{[NULL]} A positive numeric scalar or \code{NULL}. Assumed
+common population variance for the Marchenko--Pastur quantiles. Required
+when \code{cor = FALSE}; set to 1 when \code{cor = TRUE}.}
 
-\item{n_plot}{An integer scalar or \code{NULL} (default \code{NULL}). Number of
-leading eigenvalues. If \code{NULL}, use all stored or supplied eigenvalues.}
+\item{n_plot}{\code{[NULL]} An integer scalar or \code{NULL}. Number of leading
+eigenvalues. If \code{NULL}, use all stored or supplied eigenvalues.}
 
-\item{n_fitline}{An integer scalar or \code{NULL} (default \code{NULL}: no line).
-Zero also omits the line. If positive, fit a line using
-the last \code{n_fitline} points. If negative, exclude the largest
-\code{abs(n_fitline)} points.}
+\item{n_fitline}{\code{[NULL]} An integer scalar or \code{NULL}. \code{NULL} or
+zero omits the line. If positive, fit a line using the last \code{n_fitline}
+points. If negative, exclude the largest \code{abs(n_fitline)} points.}
 
-\item{addtitle}{A logical scalar (default \code{TRUE}). Add a title.}
+\item{addtitle}{\code{[TRUE]} A logical scalar. Add a title.}
 
-\item{show_plot}{A logical scalar (default \code{TRUE}). Print the plot.}
+\item{show_plot}{\code{[TRUE]} A logical scalar. Print the plot.}
 
-\item{return_plot}{A logical scalar (default \code{FALSE}). Return the plot.}
+\item{return_plot}{\code{[FALSE]} A logical scalar. Return the plot.}
 }
 \value{
 If \code{return_plot = TRUE}, a \code{ggplot} object; otherwise \code{NULL}
