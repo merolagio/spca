@@ -10,22 +10,29 @@
 - `eps_pm*` and `maxiter_pm*` arguments kept for compatibility but ignored
 - `pca()` computes only the `n_comps` leading eigenpairs; for data matrices
    the cross product is not formed
-- **added function `eigvals()`**: all eigenvalues, vexp and cvexp, with scree
-   plot and qq-plot; new class `eigvals` with `scree_plot()` and
-   `mp_qqplot()` methods
+- **added function `eigvals()`**: it computes all eigenvalues only, 
+    returns `vexp` and `cvexp`, and, optionally, scree-plot and qq-plot; 
+    new class `eigvals` with `scree_plot()` and `mp_qqplot()` methods
 - `scree_plot()` warns and `mp_qqplot()` stops when a `pca` object holds
    only the leading eigenvalues
+-  created new method `diagnostic_plot` for classes `eigvals` and `pca` that
+     produces screeplot and qqplot. Optionally merges the plots into one
+     using `patchwork`.
 - Added optional `fixed_cardinality` to `spca()` for forward selection with
   a common or component-specific number of variables. The default is unchanged.
 - data matrices: covariance computed as X'X/(n - 1); `eigenvalues` and
    `tot_var` are now on the covariance/correlation scale
-- spca() returns lists with weights and indices in the order they were selected
-- new_spca is more efficient and takes a pca() output to increase speed
-- fixed compare_spca  with n_comps = 1
-- added automatic detection of indices to change_sign
-- compare_spca now detects methods names if passed in the object list
-- eliminated spurious calls to R stats::cor() and optimized corC with blockwise
-    multiplication. cor_nocopy now passes center and scale to corC.
+- `spca()` returns lists with weights and indices in the order they were
+    selected. 
+- `spca()` produces weights with signs that give cor(sPC_j, PC_j) > 0.
+- `new_spca()` is more efficient and takes a `pca()` output to increase speed.
+    Signs of the weights are aligned to give cor(sPC_j, PC_j) > 0.
+- fixed `compare_spca()`  with n_comps = 1
+- added automatic detection of indices to `change_sign`
+- `compare_spca()` now detects methods names if passed in the object list
+- replaced spurious calls to R `stats::cor()` with optimized 
+   `corC` with blockwise multiplication. 
+- `cor_nocopy()` now passes center and scale to `corC()`.
 
 
 # spca 1.1.6
