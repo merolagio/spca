@@ -312,6 +312,9 @@ validate_spca_inputs =
 #'   positive integer for all components or a vector of positive integers, one
 #'   per component in extraction order. A vector requires an explicit
 #'   \code{n_comps}.
+#' @param align_signs \code{[TRUE]} If \code{TRUE}, reverse the signs of weights
+#'   and scores for components negatively correlated with their corresponding
+#'   PCs. Zero correlations leave signs unchanged.
 #' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
 #'   data-matrix columns before fitting. Ignored when \code{M} is treated as a
 #'   covariance/correlation matrix.
@@ -412,6 +415,7 @@ spca = function(M,
                 fat_matrix = NULL,
                 fixed_index_list = NULL,
                 fixed_cardinality = NULL,
+                align_signs = TRUE,
                 center_data = FALSE,
                 scale_data = FALSE,
                 pm_weights = TRUE,
@@ -421,6 +425,10 @@ spca = function(M,
                 eps_pm_varsel = 1e-4,
                 maxiter_pm_varsel = 500) {
   
+  if (!is.logical(align_signs) || length(align_signs) != 1L ||
+      !is.null(dim(align_signs)) || is.na(align_signs))
+    stop("align_signs must be TRUE or FALSE", call. = FALSE)
+
   validate_spca_inputs(M = M,
                        alpha = alpha,
                        n_comps = n_comps,
@@ -683,6 +691,20 @@ spca = function(M,
   if (is.vector(spout$weights))
     spout$weights = matrix(spout$weights, ncol = 1)
   
+  # Orient backend results before deriving contributions and tall scores.
+  if (align_signs) {
+    for (j in which(spout$r < 0)) {
+      spout$weights[, j] = -spout$weights[, j]
+      if (!is.null(spout$weightlist))
+        spout$weightlist[[j]] = -spout$weightlist[[j]]
+      if (use_fat_backend)
+        spout$scores[, j] = -spout$scores[, j]
+      spout$cor_comps[j, ] = -spout$cor_comps[j, ]
+      spout$cor_comps[, j] = -spout$cor_comps[, j]
+      spout$r[j] = -spout$r[j]
+    }
+  }
+
   rownames(spout$weights) = var_names
   colnames(spout$weights) = paste0("sPC", 1:spout$ncomps)
   

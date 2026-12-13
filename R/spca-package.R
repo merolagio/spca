@@ -35,8 +35,8 @@
 #'   selected components.
 #' * [aggregate_by_group()] aggregates weights or contributions according to a
 #'   grouping vector.
-#' * [scree_plot()] and [mp_qqplot()] provide diagnostic plots for objects
-#'   returned by [pca()].
+#' * [diagnostic_plot()] provides diagnostic plots for objects
+#'   returned by [pca()] or [eigvals()].
 #' 
 #' \strong{Utilities}
 #' * [is.spca()] Verifies whether an object is a proper `spca` object.
@@ -45,8 +45,8 @@
 #'   and visually.
 #' * [new_spca()] Creates an `spca` object from a set of weights.
 #'
-#' The former interfaces [change_weights_sign_spca()],
-#' [change_loadings_sign_spca()], [spca_screeplot()], and [wachter_qqplot()] are
+#' The former interfaces [change_weights_sign_spca()] and
+#' [change_loadings_sign_spca()] are
 #' retained for backward compatibility and issue deprecation warnings. Objects
 #' created by previous package versions with `loadings` and `loadings_list`
 #' elements remain supported.

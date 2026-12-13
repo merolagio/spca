@@ -16,6 +16,7 @@ spca(
   fat_matrix = NULL,
   fixed_index_list = NULL,
   fixed_cardinality = NULL,
+  align_signs = TRUE,
   center_data = FALSE,
   scale_data = FALSE,
   pm_weights = TRUE,
@@ -84,6 +85,10 @@ per component. \code{NULL} uses the usual stopping criterion. Supply one
 positive integer for all components or a vector of positive integers, one
 per component in extraction order. A vector requires an explicit
 \code{n_comps}.}
+
+\item{align_signs}{\code{[TRUE]} If \code{TRUE}, reverse the signs of weights
+and scores for components negatively correlated with their corresponding
+PCs. Zero correlations leave signs unchanged.}
 
 \item{center_data}{\code{[FALSE]} A logical value. If \code{TRUE}, center
 data-matrix columns before fitting. Ignored when \code{M} is treated as a

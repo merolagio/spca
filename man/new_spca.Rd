@@ -8,6 +8,7 @@ new_spca(
   A,
   S = NULL,
   X = NULL,
+  align_signs = TRUE,
   method_name = NULL,
   fat_matrix = NULL,
   pca_obj = NULL
@@ -22,6 +23,11 @@ new_spca(
 \item{X}{\code{[NULL]} A numeric data matrix or data frame. Used to compute
 \code{S} when \code{S = NULL}, and to compute scores when supplied. At
 least one of \code{S} or \code{X} must be provided.}
+
+\item{align_signs}{\code{[TRUE]} If \code{TRUE}, reverse the signs of weights
+and scores for components negatively correlated with their corresponding
+PCs. Zero correlations leave signs unchanged. When supplied,
+\code{pca_obj} determines the reference PC signs.}
 
 \item{method_name}{\code{[NULL]} A character scalar or \code{NULL}. Name of
 the method used to compute the weights.}

@@ -1,3 +1,15 @@
+test_that("diagnostic_plot combines editable eigenvalue panels", {
+  fit = pca(make_tall_data(), n_comps = 3, pm = FALSE, screeplot = FALSE)
+  pl = diagnostic_plot(fit, combine_plots = TRUE, n_plot = 4, show_plot = FALSE,
+            return_plot = TRUE, cor = FALSE, common_var = 1)
+  expect_s3_class(pl, "patchwork")
+  expect_equal(pl[[1]]$data$eigenvalue, pl[[2]]$data$observed)
+  expect_equal(nrow(pl[[1]]$data), 4L)
+  pl[[2]] = pl[[2]] + ggplot2::labs(x = "Expected eigenvalues")
+  expect_equal(pl[[2]]$labels$x, "Expected eigenvalues")
+  expect_no_error(patchwork::patchworkGrob(pl))
+})
+
 #screeplot==========
 test_that("scree_plot() returns a ggplot object", {
   fit = pca(make_tall_data(), n_comps = 3, qq_plot = FALSE)
@@ -77,86 +89,13 @@ test_that("mp_qqplot() rejects spca() fits", {
   )
 })
 
-
-#obsolete plot functions==========
-test_that("spca_screeplot() preserves the eigenvalue-vector interface", {
-  pl = NULL
-  expect_warning(
-    {
-      pl = spca_screeplot(
-        eigenvalues = c(4, 3, 2, 1),
-        n_plot = 3,
-        show_plot = FALSE,
-        return_plot = TRUE
-      )
-    },
-    "scree_plot"
-  )
-
-  expect_s3_class(pl, "ggplot")
-  expect_equal(nrow(pl$data), 3)
-})
-
-test_that("spca_screeplot() accepts pca objects", {
-  fit = pca(make_tall_data(), n_comps = 3, qq_plot = FALSE)
-
-  pl = NULL
-  expect_warning(
-    {
-      pl = spca_screeplot(
-        fit,
-        n_plot = 3,
-        show_plot = FALSE,
-        return_plot = TRUE
-      )
-    },
-    "scree_plot"
-  )
-
-  expect_s3_class(pl, "ggplot")
-})
-
-test_that("wachter_qqplot() preserves the eigenvalue-vector interface", {
-  pl = NULL
-  expect_warning(
-    {
-      pl = wachter_qqplot(
-        eigenvalues = c(4, 3, 2, 1),
-        p = 4,
-        n = 20,
-        n_plot = 3,
-        show_plot = FALSE,
-        return_plot = TRUE
-      )
-    },
-    "mp_qqplot"
-  )
-
-  expect_s3_class(pl, "ggplot")
-  expect_equal(nrow(pl$data), 3)
-})
-
-test_that("wachter_qqplot() accepts obsolete pca objects with loadings", {
-  X = make_tall_data()
-  legacy = pca(X, n_comps = 3, qq_plot = FALSE)
-  legacy$loadings = legacy$weights
-  legacy$weights = NULL
-  legacy$loadings_list = legacy$weights_list
-  legacy$weights_list = NULL
-
-  pl = NULL
-  expect_warning(
-    {
-      pl = wachter_qqplot(
-        legacy,
-        n = nrow(X),
-        n_plot = 3,
-        show_plot = FALSE,
-        return_plot = TRUE
-      )
-    },
-    "'wachter_qqplot'"
-  )
-
-  expect_s3_class(pl, "ggplot")
+test_that("eigvals diagnostics return the requested panels", {
+  fit = eigvals(make_tall_data(), screeplot = FALSE)
+  both = diagnostic_plot(fit, qq_plot = TRUE, show_plot = FALSE,
+                         return_plot = TRUE, cor = FALSE, common_var = 1)
+  expect_named(both, c("screeplot", "qq_plot"))
+  expect_s3_class(both$screeplot, "ggplot")
+  expect_s3_class(both$qq_plot, "ggplot")
+  expect_s3_class(plot(fit, combine_plots = TRUE, show_plot = FALSE,
+                       return_plot = TRUE, cor = FALSE, common_var = 1), "patchwork")
 })

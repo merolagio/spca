@@ -129,7 +129,7 @@ pca(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
 
 `M` can be either a data matrix or a covariance matrix. PC scores are not computed when a covariance matrix is supplied. The default `n_comps = NULL` computes all possible components. If `pm = TRUE`, only `n_comps` PCs are computed with the power method, controlled by the convergence tolerance `eps_pm` and maximum number of iterations `maxiter_pm`. Because the returned object also inherits from `spca`, the methods for that class apply to it.
 
-`pca()` can generate a conventional screeplot and a Wachter qq-plot (Wachter 1976). The latter compares the observed eigenvalues with quantiles of the Marchenko--Pastur distribution, the limiting eigenvalue distribution for random covariance matrices of independent variables with a common variance (Winkler 2021). It therefore applies to covariance matrices whose variables have the same variance, specified through `common_var`, and to correlation matrices when `cor = TRUE`. For covariance or correlation matrix input, `n_obs` must be supplied to `pca()` or later to `mp_qqplot()` unless it is already stored in the fit. The methods `scree_plot()` and `mp_qqplot()` provide further customization.
+`pca()` can generate a conventional screeplot and a Wachter qq-plot (Wachter 1976). The latter compares the observed eigenvalues with quantiles of the Marchenko--Pastur distribution, the limiting eigenvalue distribution for random covariance matrices of independent variables with a common variance (Winkler 2021). It therefore applies to covariance matrices whose variables have the same variance, specified through `common_var`, and to correlation matrices when `cor = TRUE`. For covariance or correlation matrix input, `n_obs` must be supplied to `pca()` or later to `diagnostic_plot()` unless it is already stored in the fit. The function `diagnostic_plot()` provides further customization.
 
 The following plots show the screeplot and qq-plot, with a line fitted to all but the three largest eigenvalues.
 
@@ -138,7 +138,7 @@ ho_pca = pca(holzinger, screeplot = TRUE, qq_plot = FALSE)
 ```
 
 ```{r workflow_pca_qq}
-mp_qqplot(ho_pca, n_fitline = -4)
+diagnostic_plot(ho_pca, screeplot = FALSE, qq_plot = TRUE, n_fitline = -4)
 ```
 
 The screeplot suggests retaining four components, whereas the qq-plot indicates that only three eigenvalues exceed those expected under a random correlation matrix. We nonetheless retain four components. Since components are extracted sequentially, the fourth does not affect the first three, and it illustrates how LS-SPCA behaves on a weak-signal component.

@@ -74,6 +74,19 @@ print(ho_cspca, contributions = FALSE, digits = 4)
 
 }
 \seealso{
+Other pca: 
+\code{\link{aggregate_by_group}()},
+\code{\link{change_sign}()},
+\code{\link{diagnostic_plot}()},
+\code{\link{eigvals}()},
+\code{\link{is.pca}()},
+\code{\link{pca}()},
+\code{\link{plot.pca}()},
+\code{\link{print.eigvals}()},
+\code{\link{show_correlations}()},
+\code{\link{show_weights}()},
+\code{\link{summary.eigvals}()}
+
 Other spca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_loadings_sign_spca}()},
@@ -93,18 +106,15 @@ Other spca:
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
+\code{\link{diagnostic_plot}()},
 \code{\link{eigvals}()},
 \code{\link{is.pca}()},
-\code{\link{mp_qqplot.eigvals}()},
 \code{\link{pca}()},
-\code{\link{plot.eigvals}()},
+\code{\link{plot.pca}()},
 \code{\link{print.eigvals}()},
-\code{\link{scree_plot.eigvals}()},
 \code{\link{show_correlations}()},
 \code{\link{show_weights}()},
-\code{\link{spca_screeplot}()},
-\code{\link{summary.eigvals}()},
-\code{\link{wachter_qqplot}()}
+\code{\link{summary.eigvals}()}
 }
 \concept{pca}
 \concept{spca}

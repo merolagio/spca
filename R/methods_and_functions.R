@@ -51,6 +51,10 @@ is.spca = function(x) {
 #' @param X \code{[NULL]} A numeric data matrix or data frame. Used to compute
 #'   \code{S} when \code{S = NULL}, and to compute scores when supplied. At
 #'   least one of \code{S} or \code{X} must be provided.
+#' @param align_signs \code{[TRUE]} If \code{TRUE}, reverse the signs of weights
+#'   and scores for components negatively correlated with their corresponding
+#'   PCs. Zero correlations leave signs unchanged. When supplied,
+#'   \code{pca_obj} determines the reference PC signs.
 #' @param method_name \code{[NULL]} A character scalar or \code{NULL}. Name of
 #'   the method used to compute the weights.
 #' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
@@ -91,11 +95,15 @@ is.spca = function(x) {
 #'
 #' @family spca
 #' @export
-new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
+new_spca = function(A, S = NULL, X = NULL, align_signs = TRUE,
+                    method_name = NULL,
                     fat_matrix = NULL, pca_obj = NULL){
 
   # validation   ==============
 
+  if (!is.logical(align_signs) || length(align_signs) != 1L ||
+      !is.null(dim(align_signs)) || is.na(align_signs))
+    stop("align_signs must be TRUE or FALSE", call. = FALSE)
   fun_inp = list(A = A, S = S, X = X, method_name = method_name)
   validate_no_na(arg_list = fun_inp)
 
@@ -119,7 +127,7 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
 
   # without a PCA object, tall matrices use the covariance-matrix route
   if (!fat_matrix && is.null(pca_obj))
-    return(.new_spca_dense(A, S, X, method_name))
+    return(.new_spca_dense(A, S, X, method_name, align_signs))
 
   # fast routes: fat matrices and/or a supplied pca object ================
 
@@ -290,6 +298,16 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       stop("pca_obj total variance is incompatible with X or S", call. = FALSE)
   }
 
+  if (align_signs) {
+    for (j in which(cor_pc < 0)) {
+      A[, j] = -A[, j]
+      if (!is.null(Z)) Z[, j] = -Z[, j]
+      spc_cor[j, ] = -spc_cor[j, ]
+      spc_cor[, j] = -spc_cor[, j]
+      cor_pc[j] = -cor_pc[j]
+    }
+  }
+
   ind_list = lapply(seq_len(k), function(j) which(A[, j] != 0))
   weights_list = lapply(seq_len(k), function(j) A[ind_list[[j]], j])
 
@@ -335,7 +353,8 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
 # .new_spca_dense ==================
 # Covariance-matrix route of new_spca() (the former new_spca()). Internal.
 # A is a matrix, X a matrix or NULL; arguments are validated by new_spca().
-.new_spca_dense = function(A, S = NULL, X = NULL, method_name = NULL){
+.new_spca_dense = function(A, S = NULL, X = NULL, method_name = NULL,
+                           align_signs = TRUE){
 
   if (is.null(S)) {
     if (is.null(X))
@@ -398,6 +417,13 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
       )
   }
 
+  if (align_signs) {
+    for (j in which(cor_with_pc < 0)) {
+      A[, j] = -A[, j]
+      weights_list[[j]] = -weights_list[[j]]
+      cor_with_pc[j] = -cor_with_pc[j]
+    }
+  }
   cor_with_pc = pmax(-1, pmin(1, cor_with_pc))
 
   obj = list()
@@ -421,12 +447,13 @@ new_spca = function(A, S = NULL, X = NULL, method_name = NULL,
 
   obj$indices = ind_list
   obj$weights_list = weights_list
-  if(!is.null(X)){
-    obj$scores = ab(X, A)
-    obj$spc_cor = makeCorScoresC(obj$scores)
-  }
-  else{
-    obj$spc_cor = make_spc_cor_S(A, S)
+  if (!is.null(X)) obj$scores = ab(X, A)
+  obj$spc_cor = if (n_comps == 1L) {
+    matrix(1, 1L, 1L)
+  } else if (!is.null(X)) {
+    makeCorScoresC(obj$scores)
+  } else {
+    make_spc_cor_S(A, S)
   }
   dimnames(obj$spc_cor) = list(paste0("sPC", seq_len(n_comps)),
                                paste0("sPC", seq_len(n_comps)))

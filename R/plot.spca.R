@@ -726,8 +726,7 @@ if (is.null(controls)) {
 #'   plot.
 #' @param controls \code{[list(...)]} A list of graphical controls. See the
 #'   individual settings below.
-#' @param ... Further arguments. These are currently unused and trigger an error
-#'   if supplied.
+#' @param ... Reserved for additional arguments. Unused arguments trigger an error.
 #'
 #' @details For character arguments defined by a default vector of accepted
 #' values, the first element is the default and the first character of the

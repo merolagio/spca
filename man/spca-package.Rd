@@ -43,8 +43,8 @@ object elements.
 selected components.
 \item \code{\link[=aggregate_by_group]{aggregate_by_group()}} aggregates weights or contributions according to a
 grouping vector.
-\item \code{\link[=scree_plot]{scree_plot()}} and \code{\link[=mp_qqplot]{mp_qqplot()}} provide diagnostic plots for objects
-returned by \code{\link[=pca]{pca()}}.
+\item \code{\link[=diagnostic_plot]{diagnostic_plot()}} provides diagnostic plots for objects
+returned by \code{\link[=pca]{pca()}} or \code{\link[=eigvals]{eigvals()}}.
 }
 
 \strong{Utilities}
@@ -56,8 +56,8 @@ and visually.
 \item \code{\link[=new_spca]{new_spca()}} Creates an \code{spca} object from a set of weights.
 }
 
-The former interfaces \code{\link[=change_weights_sign_spca]{change_weights_sign_spca()}},
-\code{\link[=change_loadings_sign_spca]{change_loadings_sign_spca()}}, \code{\link[=spca_screeplot]{spca_screeplot()}}, and \code{\link[=wachter_qqplot]{wachter_qqplot()}} are
+The former interfaces \code{\link[=change_weights_sign_spca]{change_weights_sign_spca()}} and
+\code{\link[=change_loadings_sign_spca]{change_loadings_sign_spca()}} are
 retained for backward compatibility and issue deprecation warnings. Objects
 created by previous package versions with \code{loadings} and \code{loadings_list}
 elements remain supported.
