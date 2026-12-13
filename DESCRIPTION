@@ -12,7 +12,7 @@ License: AGPL-3
 Encoding: UTF-8
 Depends: R (>= 4.3)
 Imports: Rcpp (>= 1.0.14), ggplot2 (>= 4.0.0), RMTstat (>= 0.3.1),
-        scales, rlang
+        scales, rlang, patchwork
 Suggests: testthat (>= 3.0.0), peakRAM (>= 1.0.2), knitr, rmarkdown
 VignetteBuilder: knitr
 Config/testthat/edition: 3
