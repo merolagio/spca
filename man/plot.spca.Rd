@@ -29,8 +29,7 @@
 \arguments{
 \item{x}{An object of class \code{spca} or \code{pca}.}
 
-\item{...}{Further arguments. These are currently unused and trigger an error
-if supplied.}
+\item{...}{Reserved for additional arguments. Unused arguments trigger an error.}
 
 \item{n_plot}{\code{[NULL]} An integer scalar or \code{NULL}. Number of
 components to plot. If \code{NULL}, all components in \code{x} are plotted.}
@@ -147,6 +146,19 @@ The \code{printsafe} palette corresponds to \code{OrRd} from
 \url{https://colorbrewer2.org/}.
 }
 \seealso{
+Other pca: 
+\code{\link{aggregate_by_group}()},
+\code{\link{change_sign}()},
+\code{\link{diagnostic_plot}()},
+\code{\link{eigvals}()},
+\code{\link{is.pca}()},
+\code{\link{pca}()},
+\code{\link{print.eigvals}()},
+\code{\link{print.pca}()},
+\code{\link{show_correlations}()},
+\code{\link{show_weights}()},
+\code{\link{summary.eigvals}()}
+
 Other spca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_loadings_sign_spca}()},
@@ -179,4 +191,5 @@ Other spca:
 \code{\link{spca_object}},
 \code{\link{summary.pca}()}
 }
+\concept{pca}
 \concept{spca}

@@ -29,10 +29,10 @@ variables to unit variance, so that the eigenvalues are those of the
 correlation matrix.}
 
 \item{screeplot}{\code{[TRUE]} A logical value. If \code{TRUE}, produce a
-scree plot with \code{\link{scree_plot}}.}
+scree plot with \code{\link{diagnostic_plot}}.}
 
 \item{qq_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, produce a
-Wachter qq-plot with \code{\link{mp_qqplot}}.}
+Wachter qq-plot with \code{\link{diagnostic_plot}}.}
 
 \item{n_obs}{\code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
@@ -43,7 +43,7 @@ matrix.}
 of eigenvalues to show in the plots and in the printout. If \code{NULL},
 all eigenvalues are shown.}
 
-\item{cor}{\code{[TRUE]} A logical value. Passed to \code{\link{mp_qqplot}}:
+\item{cor}{\code{[TRUE]} A logical value. Passed to \code{\link{diagnostic_plot}}:
 if \code{TRUE}, the reference variance of the Marchenko--Pastur quantiles
 is 1.}
 
@@ -99,17 +99,14 @@ ho_pca = pca(holzinger, n_comps = 4, screeplot = FALSE)
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
+\code{\link{diagnostic_plot}()},
 \code{\link{is.pca}()},
-\code{\link{mp_qqplot.eigvals}()},
 \code{\link{pca}()},
-\code{\link{plot.eigvals}()},
+\code{\link{plot.pca}()},
 \code{\link{print.eigvals}()},
 \code{\link{print.pca}()},
-\code{\link{scree_plot.eigvals}()},
 \code{\link{show_correlations}()},
 \code{\link{show_weights}()},
-\code{\link{spca_screeplot}()},
-\code{\link{summary.eigvals}()},
-\code{\link{wachter_qqplot}()}
+\code{\link{summary.eigvals}()}
 }
 \concept{pca}

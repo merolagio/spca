@@ -20,7 +20,7 @@
 #' @param screeplot \code{[TRUE]} A logical value. If \code{TRUE}, produce a
 #'   scree plot.
 #' @param qq_plot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
-#'   Wachter qq-plot with \code{\link{mp_qqplot}}.
+#'   Wachter qq-plot with \code{\link{diagnostic_plot}}.
 #' @param n_obs \code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 #'   in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
 #'   is a covariance or correlation matrix. If not available, the Wachter
@@ -265,17 +265,9 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
       neigen_toplot = length(out$eigenvalues)
     }
 
-    if (screeplot == TRUE) {
-
-      pl = scree_plot(out, n_plot = neigen_toplot,
-                          ylab = "eigenvalues")
-    }
-    if (qq_plot == TRUE) {
-      pl = mp_qqplot(out, n_vars = p, n_obs = n_obs, cor = cor,
-                          common_var = common_var, n_plot = neigen_toplot,
-                          n_fitline = NULL
-      )
-    }
+    diagnostic_plot(out, screeplot = screeplot, qq_plot = qq_plot,
+                    n_plot = neigen_toplot, n_obs = n_obs, cor = cor,
+                    common_var = common_var)
   }
   out$method = "PCA"
   out$call = match.call()

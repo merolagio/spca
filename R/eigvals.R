@@ -13,9 +13,9 @@
 #'   variables to unit variance, so that the eigenvalues are those of the
 #'   correlation matrix.
 #' @param screeplot \code{[TRUE]} A logical value. If \code{TRUE}, produce a
-#'   scree plot with \code{\link{scree_plot}}.
+#'   scree plot with \code{\link{diagnostic_plot}}.
 #' @param qq_plot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
-#'   Wachter qq-plot with \code{\link{mp_qqplot}}.
+#'   Wachter qq-plot with \code{\link{diagnostic_plot}}.
 #' @param n_obs \code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 #'   in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
 #'   is a covariance or correlation matrix. Ignored when \code{M} is a data
@@ -23,7 +23,7 @@
 #' @param neigen_toplot \code{[NULL]} An integer scalar or \code{NULL}. Number
 #'   of eigenvalues to show in the plots and in the printout. If \code{NULL},
 #'   all eigenvalues are shown.
-#' @param cor \code{[TRUE]} A logical value. Passed to \code{\link{mp_qqplot}}:
+#' @param cor \code{[TRUE]} A logical value. Passed to \code{\link{diagnostic_plot}}:
 #'   if \code{TRUE}, the reference variance of the Marchenko--Pastur quantiles
 #'   is 1.
 #' @param common_var \code{[NULL]} A positive numeric scalar or \code{NULL}.
@@ -163,17 +163,13 @@ eigvals = function(M, center_data = FALSE, scale_data = FALSE,
     qq_plot = FALSE
   }
 
-  if (screeplot)
-    scree_plot(out, n_plot = neigen_toplot, ylab = "eigenvalues")
-
-  if (qq_plot)
-    mp_qqplot(out, cor = cor, common_var = common_var,
-              n_plot = neigen_toplot, n_fitline = NULL)
+  if (screeplot || qq_plot)
+    diagnostic_plot(out, screeplot = screeplot, qq_plot = qq_plot,
+                    cor = cor, common_var = common_var, n_plot = neigen_toplot)
 
   invisible(out)
 }
 
-#' @rdname scree_plot
 #' @exportS3Method
 scree_plot.eigvals = function(
     pca_fit, n_plot = NULL, ylab = "eigenvalues", addtitle = TRUE,
@@ -187,7 +183,6 @@ scree_plot.eigvals = function(
                     return_plot = return_plot, what = "pca_fit")
 }
 
-#' @rdname mp_qqplot
 #' @exportS3Method
 mp_qqplot.eigvals = function(
     pca_fit, n_vars = NULL, n_obs = NULL, gamma = NULL, cor = TRUE,
@@ -314,47 +309,17 @@ summary.eigvals = function(object, cols = NULL, digits = 1,
   invisible()
 }
 
-#' Plot Eigenvalues
-#'
-#' Produce the scree plot and, optionally, the Wachter qq-plot of an
-#' \code{eigvals} object, using \code{\link{scree_plot}} and
-#' \code{\link{mp_qqplot}}.
-#'
-#' @param x An object of class \code{eigvals}, as returned by
-#'   \code{\link{eigvals}()}.
-#' @param screeplot \code{[TRUE]} A logical value. Produce the scree plot.
-#' @param qq_plot \code{[FALSE]} A logical value. Produce the Wachter qq-plot.
-#' @param n_plot \code{[NULL]} An integer scalar or \code{NULL}. Number of
-#'   leading eigenvalues to plot. If \code{NULL}, all are plotted.
-#' @param n_fitline \code{[NULL]} An integer scalar or \code{NULL}. Passed to
-#'   \code{\link{mp_qqplot}}. Use \code{NULL} to omit the line.
-#' @param n_obs \code{[NULL]} Passed to \code{\link{mp_qqplot}}.
-#' @param cor \code{[TRUE]} Passed to \code{\link{mp_qqplot}}.
-#' @param common_var \code{[NULL]} Passed to \code{\link{mp_qqplot}}.
-#' @param ... Further arguments. These are currently unused and trigger an
-#'   error if supplied.
-#'
-#' @return \code{x}, invisibly.
-#' @examples
-#' data(holzinger)
-#' ho_eig = eigvals(holzinger, screeplot = FALSE)
-#' plot(ho_eig, qq_plot = TRUE, n_fitline = -4)
-#' @family pca
+#' @rdname diagnostic_plot
 #' @exportS3Method
 plot.eigvals = function(x, screeplot = TRUE, qq_plot = FALSE, n_plot = NULL,
                         n_fitline = NULL, n_obs = NULL, cor = TRUE,
-                        common_var = NULL, ...) {
-  dots = list(...)
-  if (length(dots) > 0)
-    stop("Unused arguments: ", paste(names(dots), collapse = ", "))
-  if (!inherits(x, "eigvals"))
-    stop("x must be an eigvals object", call. = FALSE)
-  validate_booleans(screeplot = screeplot, qq_plot = qq_plot)
-
-  if (screeplot)
-    scree_plot(x, n_plot = n_plot)
-  if (qq_plot)
-    mp_qqplot(x, n_obs = n_obs, cor = cor, common_var = common_var,
-              n_plot = n_plot, n_fitline = n_fitline)
+                        common_var = NULL, ..., combine_plots = FALSE,
+                        addtitle = TRUE, show_plot = TRUE, return_plot = FALSE) {
+  result = diagnostic_plot(x, screeplot = screeplot, qq_plot = qq_plot,
+                           n_plot = n_plot, n_fitline = n_fitline, n_obs = n_obs,
+                           cor = cor, common_var = common_var, ...,
+                           combine_plots = combine_plots, addtitle = addtitle,
+                           show_plot = show_plot, return_plot = return_plot)
+  if (return_plot) return(result)
   invisible(x)
 }

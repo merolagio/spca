@@ -45,7 +45,7 @@ backend. Covariance and correlation matrices always use the tall backend.}
 scree plot.}
 
 \item{qq_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, produce a
-Wachter qq-plot with \code{\link{mp_qqplot}}.}
+Wachter qq-plot with \code{\link{diagnostic_plot}}.}
 
 \item{n_obs}{\code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
@@ -118,17 +118,14 @@ summary(ho_pca)
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
+\code{\link{diagnostic_plot}()},
 \code{\link{eigvals}()},
 \code{\link{is.pca}()},
-\code{\link{mp_qqplot.eigvals}()},
-\code{\link{plot.eigvals}()},
+\code{\link{plot.pca}()},
 \code{\link{print.eigvals}()},
 \code{\link{print.pca}()},
-\code{\link{scree_plot.eigvals}()},
 \code{\link{show_correlations}()},
 \code{\link{show_weights}()},
-\code{\link{spca_screeplot}()},
-\code{\link{summary.eigvals}()},
-\code{\link{wachter_qqplot}()}
+\code{\link{summary.eigvals}()}
 }
 \concept{pca}

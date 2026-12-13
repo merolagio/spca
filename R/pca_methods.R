@@ -41,6 +41,7 @@ is.pca = function(x) {
 #foreign generic====================
 #' @describeIn print.spca A \code{pca} object is printed identically to an
 #'   \code{spca} object.
+#' @family pca
 #' @exportS3Method
 print.pca = function(x, ...) {
   print.spca(x, ...)
@@ -48,6 +49,7 @@ print.pca = function(x, ...) {
 
 #' @describeIn plot.spca A \code{pca} object is plotted identically to an
 #'   \code{spca} object.
+#' @family pca
 #' @exportS3Method
 plot.pca = function(x, ...) 
 {
@@ -61,6 +63,86 @@ summary.pca = function(
     object, ...) {
   summary.spca(object, ...)
 }
+
+#diagnostic plots=================
+#' Scree and Wachter QQ plots
+#'
+#' Plot eigenvalues against component order or against theoretical
+#' Marchenko--Pastur quantiles. The QQ plot requires the full spectrum.
+#' Use \code{pca(..., pm = FALSE)} or \code{eigvals()} to obtain it.
+#' @param x A fitted \code{pca} or \code{eigvals} object.
+#' @param screeplot \code{[TRUE]} Include a scree plot.
+#' @param qq_plot \code{[FALSE]} Include a Wachter QQ plot.
+#' @param combine_plots \code{[FALSE]} Show both panels side by side,
+#'   overriding \code{screeplot} and \code{qq_plot}.
+#' @param n_plot \code{[NULL]} Number of leading eigenvalues to plot.
+#'   The default uses all available eigenvalues.
+#' @param n_fitline \code{[NULL]} A positive value fits the QQ line to that many trailing
+#'   points. Negative values exclude that many leading points.
+#'   Zero or \code{NULL} omits the line.
+#' @param n_obs \code{[NULL]} Observation count for the QQ plot. Supply it
+#'   for covariance or correlation input if absent from the fit.
+#' @param cor \code{[TRUE]} Use the correlation matrix reference distribution.
+#' @param common_var \code{[NULL]} Common population variance required for
+#'   covariance matrices when \code{cor = FALSE}.
+#' @param addtitle \code{[TRUE]} Include panel titles.
+#' @param show_plot \code{[TRUE]} Print the requested plots.
+#' @param return_plot \code{[FALSE]} Return the plots for customization.
+#' @param n_vars \code{[NULL]} Variable count for the QQ plot.
+#' @param gamma \code{[NULL]} Aspect ratio for the QQ plot.
+#' @param ylab \code{["eigenvalues"]} Scree plot vertical axis label.
+#' @param ... Additional arguments passed to the diagnostic method.
+#' @return With \code{return_plot = TRUE}, a ggplot for a single panel,
+#'   a list named \code{screeplot} and \code{qq_plot} for separate plots,
+#'   or a patchwork object for combined plots. With no plots requested
+#'   or no return requested, invisibly returns \code{NULL}, except that
+#'   \code{plot.eigvals} returns \code{x} invisibly by default.
+#' @examples
+#' fit = eigvals(holzinger, n_obs = 144, screeplot = FALSE)
+#' diagnostic_plot(fit)
+#' diagnostic_plot(fit, screeplot = FALSE, qq_plot = TRUE)
+#' pl = diagnostic_plot(fit, combine_plots = TRUE, show_plot = FALSE,
+#'                      return_plot = TRUE)
+#' @family pca
+#' @export
+diagnostic_plot = function(x, ...) UseMethod("diagnostic_plot")
+
+#' @rdname diagnostic_plot
+#' @family pca
+#' @exportS3Method
+diagnostic_plot.pca = function(x, screeplot = TRUE, qq_plot = FALSE,
+                               combine_plots = FALSE, n_plot = NULL,
+                               n_fitline = NULL, n_obs = NULL, cor = TRUE,
+                               common_var = NULL, addtitle = TRUE,
+                               show_plot = TRUE, return_plot = FALSE,
+                               n_vars = NULL, gamma = NULL, ylab = "eigenvalues", ...) {
+  validate_booleans(screeplot = screeplot, qq_plot = qq_plot,
+                    combine_plots = combine_plots, addtitle = addtitle,
+                    show_plot = show_plot, return_plot = return_plot)
+  if (length(list(...))) stop("Unused arguments to diagnostic_plot", call. = FALSE)
+  panels = list()
+  if (combine_plots || screeplot) {
+    panels$screeplot = scree_plot(x, n_plot = n_plot, ylab = ylab,
+                                  addtitle = addtitle, show_plot = FALSE,
+                                  return_plot = TRUE)
+  }
+  if (combine_plots || qq_plot)
+    panels$qq_plot = mp_qqplot(x, n_vars = n_vars, gamma = gamma,
+                               n_obs = n_obs, cor = cor, common_var = common_var,
+                               n_plot = n_plot, n_fitline = n_fitline,
+                               addtitle = addtitle, show_plot = FALSE,
+                               return_plot = TRUE)
+  if (!length(panels)) return(invisible(NULL))
+  if (combine_plots)
+    panels = list(patchwork::wrap_plots(panels, nrow = 1))
+  if (show_plot) for (panel in panels) print(panel)
+  if (!return_plot) return(invisible(NULL))
+  if (length(panels) == 1L) panels[[1L]] else panels
+}
+#' @family pca
+#' @rdname diagnostic_plot
+#' @exportS3Method
+diagnostic_plot.eigvals = diagnostic_plot.pca
 
 # local generic============
 #' @describeIn aggregate_by_group Aggregate a \code{pca} object by group.
@@ -157,7 +239,7 @@ change_sign.pca = function(object, ...) {
 #' @return If `return_plot = TRUE`, a `ggplot` object; otherwise `NULL`
 #'   invisibly.
 #' @family pca
-#' @export
+#' @noRd
 mp_qqplot = function(
     pca_fit, n_vars = NULL, n_obs = NULL, gamma = NULL, cor = TRUE,
     common_var = NULL, n_plot = NULL, n_fitline = NULL, addtitle = TRUE,
@@ -166,7 +248,6 @@ mp_qqplot = function(
 }
 
 
-#' @rdname mp_qqplot
 #' @exportS3Method
 mp_qqplot.pca = function(
     pca_fit, n_vars = NULL, n_obs = NULL, gamma = NULL, cor = TRUE,
@@ -370,14 +451,13 @@ stop("n_vars must be a positive integer.", call. = FALSE)
 #' @return If `return_plot = TRUE`, a `ggplot` object; otherwise `NULL`
 #'   invisibly.
 #' @family pca
-#' @export
+#' @noRd
 scree_plot = function(
     pca_fit, n_plot = NULL, ylab = "eigenvalues", addtitle = TRUE,
     show_plot = TRUE, return_plot = FALSE) {
   UseMethod("scree_plot")
 }
 
-#' @rdname scree_plot 
 #' @exportS3Method
 scree_plot.pca = function(
     pca_fit, n_plot = NULL, ylab = "eigenvalues", addtitle = TRUE,
@@ -458,225 +538,5 @@ scree_plot_values = function(
   if (return_plot)
     return(scree_pl)
 
-  invisible(NULL)
-}
-
-# Obsolete function interfaces retained for backward compatibility ============
-
-#' Wachter qq Plot for Eigenvalues (Deprecated)
-#'
-#' `wachter_qqplot()` is retained for backward compatibility. Use
-#' [mp_qqplot()] with objects returned by [pca()] in new code.
-#'
-#' @param eigenvalues A numeric vector of eigenvalues in decreasing order, or
-#'   an object returned by [pca()].
-#' @param p \code{[NULL]} An integer scalar or `NULL`. Number of variables. If
-#'   `NULL`, use the weight-matrix row count for a PCA object, or the number of
-#'   supplied eigenvalues for a numeric vector.
-#' @param n An integer scalar with no default. Number of observations.
-#'   For a PCA object, it can be omitted if stored in the object. For a
-#'   numeric vector, it is required unless `gamma` is supplied.
-#' @param gamma A positive numeric scalar with no default. Ratio of
-#'   observations to variables. If omitted, use `n / p`, or infer the
-#'   counts from a supplied PCA object.
-#' @param cor \code{[TRUE]} A logical scalar. Passed to [mp_qqplot()] for
-#'   PCA-object input. Ignored for numeric-vector input, which always scales the
-#'   theoretical quantiles to sum to `p`.
-#' @param common_var \code{[1]} A positive numeric scalar. Assumed common
-#'   population variance. Passed to [mp_qqplot()] for PCA objects. For numeric
-#'   vectors, its scale is removed by the normalization to `p`.
-#' @param n_plot \code{[NULL]} An integer scalar or `NULL`. Number of leading
-#'   eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
-#' @param n_fitline \code{[NULL]} An integer scalar or `NULL`. \code{NULL} or
-#'   zero omits the line. If positive, fit a line using the last `n_fitline`
-#'   points. If negative, exclude the largest `abs(n_fitline)` points.
-#' @param addtitle \code{[TRUE]} A logical scalar. Add a title.
-#' @param show_plot \code{[TRUE]} A logical scalar. Print the plot.
-#' @param return_plot \code{[FALSE]} A logical scalar. Return the plot.
-#'
-#' @return If `return_plot = TRUE`, a `ggplot` object; otherwise `NULL`
-#'   invisibly.
-#' @family pca
-#' @keywords internal
-#' @export
-wachter_qqplot = function(
-    eigenvalues, p = NULL, n, gamma, cor = TRUE, common_var = 1,
-    n_plot = NULL, n_fitline = NULL, addtitle = TRUE, show_plot = TRUE,
-    return_plot = FALSE) {
-  .Deprecated("mp_qqplot")
-
-  if (inherits(eigenvalues, "pca")) {
-    if (is.null(p))
-      p = nrow(.get_spca_weights(eigenvalues))
-    n_value = if (missing(n)) NULL else n
-    gamma_value = if (missing(gamma)) NULL else gamma
-
-    return(
-      mp_qqplot(
-        pca_fit = eigenvalues,
-        n_vars = p,
-        n_obs = n_value,
-        gamma = gamma_value,
-        cor = cor,
-        common_var = common_var,
-        n_plot = n_plot,
-        n_fitline = n_fitline,
-        addtitle = addtitle,
-        show_plot = show_plot,
-        return_plot = return_plot
-      )
-    )
-  }
-
-  if (!is.numeric(eigenvalues) || !is.null(dim(eigenvalues)) ||
-      length(eigenvalues) < 1L || anyNA(eigenvalues)) {
-    stop("eigenvalues must be a numeric vector without missing values",
-         call. = FALSE)
-  }
-
-  if (is.null(p))
-    p = length(eigenvalues)
-  if (length(p) != 1L || !is.numeric(p) || is.na(p) || p < 1)
-    stop("p must be a positive numeric scalar", call. = FALSE)
-
-  if (missing(gamma)) {
-    if (missing(n) || length(n) != 1L || !is.numeric(n) ||
-        is.na(n) || n < 1) {
-      stop("n must be a positive numeric scalar when gamma is omitted",
-           call. = FALSE)
-    }
-    gamma = n / p
-  }
-  if (length(gamma) != 1L || !is.numeric(gamma) || is.na(gamma) ||
-      gamma <= 0)
-    stop("gamma must be a positive numeric scalar", call. = FALSE)
-
-  if (length(common_var) != 1L || !is.numeric(common_var) ||
-      is.na(common_var) || common_var <= 0)
-    stop("common_var must be a positive numeric scalar", call. = FALSE)
-
-  if (is.null(n_plot))
-    n_plot = length(eigenvalues)
-  if (length(n_plot) != 1L || !is.numeric(n_plot) || is.na(n_plot) ||
-      n_plot < 1L || n_plot > length(eigenvalues)) {
-    stop("n_plot must be between 1 and the number of eigenvalues",
-         call. = FALSE)
-  }
-  n_plot = as.integer(n_plot)
-
-  probs = ((p - seq_len(p) + 1) - 0.5) / p
-  mp_quantiles = RMTstat::qmp(p = probs, svr = gamma, var = common_var)
-  mp_quantiles = p * mp_quantiles / sum(mp_quantiles)
-
-  df = data.frame(
-    expected = mp_quantiles[seq_len(n_plot)],
-    observed = eigenvalues[seq_len(n_plot)]
-  )
-  pl = ggplot2::ggplot(df, ggplot2::aes(x = expected, y = observed)) +
-    ggplot2::geom_point(size = 2, na.rm = TRUE) +
-    theme_pca()
-
-  if (is.numeric(n_fitline) && length(n_fitline) == 1L &&
-      !is.na(n_fitline) && n_fitline != 0) {
-    if (n_fitline < 0)
-      n_fitline = n_plot + n_fitline
-    if (n_fitline < 2L || n_fitline > n_plot) {
-      stop("n_fitline selects fewer than 2 or more than n_plot points",
-           call. = FALSE)
-    }
-    fit_rows = seq.int(n_plot - n_fitline + 1L, n_plot)
-    lmcoef = stats::coef(
-      stats::lm(observed ~ expected, data = df[fit_rows, ])
-    )
-    pl = pl + ggplot2::geom_abline(
-      intercept = lmcoef[[1L]], slope = lmcoef[[2L]], color = "blue",
-      linewidth = 1.15, na.rm = TRUE
-    )
-  }
-
-  if (addtitle) {
-    pl = pl + ggplot2::labs(title = "Wachter qq-plot") +
-      ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5))
-  }
-  if (show_plot)
-    print(pl)
-  if (return_plot)
-    return(pl)
-  invisible(NULL)
-}
-
-#' Plot Eigenvalues in a Scree Plot (Deprecated)
-#'
-#' `spca_screeplot()` is retained for backward compatibility. Use
-#' [scree_plot()] with objects returned by [pca()] in new code.
-#'
-#' @param eigenvalues A numeric vector of eigenvalues, or an object returned
-#'   by [pca()].
-#' @param n_plot \code{[NULL]} An integer scalar or `NULL`. Number of leading
-#'   eigenvalues. If `NULL`, use all stored or supplied eigenvalues.
-#' @param ylab \code{["eigenvalues"]} A character scalar. Y-axis label.
-#' @param addtitle \code{[TRUE]} A logical scalar. Add a title.
-#' @param show_plot \code{[TRUE]} A logical scalar. Print the plot.
-#' @param return_plot \code{[FALSE]} A logical scalar. Return the plot.
-#'
-#' @return If `return_plot = TRUE`, a `ggplot` object; otherwise `NULL`
-#'   invisibly.
-#' @family pca
-#' @keywords internal
-#' @export
-spca_screeplot = function(
-    eigenvalues, n_plot = NULL, ylab = "eigenvalues", addtitle = TRUE,
-    show_plot = TRUE, return_plot = FALSE) {
-  .Deprecated("scree_plot")
-
-  if (inherits(eigenvalues, "pca")) {
-    return(
-      scree_plot(
-        pca_fit = eigenvalues,
-        n_plot = n_plot,
-        ylab = ylab,
-        addtitle = addtitle,
-        show_plot = show_plot,
-        return_plot = return_plot
-      )
-    )
-  }
-
-  if (!is.numeric(eigenvalues) || !is.null(dim(eigenvalues)) ||
-      length(eigenvalues) < 1L || anyNA(eigenvalues)) {
-    stop("eigenvalues must be a numeric vector without missing values",
-         call. = FALSE)
-  }
-
-  if (is.null(n_plot))
-    n_plot = length(eigenvalues)
-  if (length(n_plot) != 1L || !is.numeric(n_plot) || is.na(n_plot) ||
-      n_plot < 1L || n_plot > length(eigenvalues)) {
-    stop("n_plot must be between 1 and the number of eigenvalues",
-         call. = FALSE)
-  }
-  n_plot = as.integer(n_plot)
-
-  df = data.frame(
-    order = seq_len(n_plot),
-    eigenvalue = eigenvalues[seq_len(n_plot)]
-  )
-  scree_pl = ggplot2::ggplot(
-    df,
-    ggplot2::aes(x = order, y = eigenvalue)
-  ) +
-    ggplot2::geom_point(size = 2, na.rm = TRUE) +
-    ggplot2::geom_line(na.rm = TRUE) +
-    ggplot2::labs(y = ylab) +
-    theme_pca()
-
-  if (addtitle) {
-    scree_pl = scree_pl + ggplot2::labs(title = "Screeplot") +
-      ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5))
-  }
-  if (show_plot)
-    print(scree_pl)
-  if (return_plot)
-    return(scree_pl)
   invisible(NULL)
 }
