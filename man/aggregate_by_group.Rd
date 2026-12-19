@@ -90,10 +90,10 @@ Other spca:
 
 Other pca: 
 \code{\link{change_sign}()},
-\code{\link{diagnostic_plot}()},
 \code{\link{eigvals}()},
 \code{\link{is.pca}()},
 \code{\link{pca}()},
+\code{\link{plot.eigvals}()},
 \code{\link{plot.pca}()},
 \code{\link{print.eigvals}()},
 \code{\link{print.pca}()},

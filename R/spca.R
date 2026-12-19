@@ -288,10 +288,12 @@ validate_spca_inputs =
 #' @param objective \code{["cvexp"]} A character vector specifying the criterion
 #'   for all components. Values starting with \code{"r"} use the
 #'   squared-correlation criterion; values starting with \code{"c"} use
-#'   cumulative variance explained.
+#'   cumulative variance explained. With fixed cardinality,
+#'   \code{"r2"} is always used.
 #' @param intensive \code{[FALSE]} A logical value. If \code{TRUE}, the tall
 #'   backend uses intensive forward CVEXP selection. This option is not
-#'   available for fat matrices.
+#'   available for fat matrices and is silently disabled when
+#'   \code{fixed_cardinality} is supplied.
 #' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
 #'   \code{NULL}, data matrices with more columns than rows use the fat backend,
 #'   and all other inputs use the tall backend. If \code{TRUE}, the fat backend
@@ -311,7 +313,8 @@ validate_spca_inputs =
 #'   per component. \code{NULL} uses the usual stopping criterion. Supply one
 #'   positive integer for all components or a vector of positive integers, one
 #'   per component in extraction order. A vector requires an explicit
-#'   \code{n_comps}.
+#'   \code{n_comps}. A non-NULL value silently sets
+#'   \code{objective = "r2"} and \code{intensive = FALSE}.
 #' @param align_signs \code{[TRUE]} If \code{TRUE}, reverse the signs of weights
 #'   and scores for components negatively correlated with their corresponding
 #'   PCs. Zero correlations leave signs unchanged.
@@ -371,15 +374,17 @@ validate_spca_inputs =
 #' at \code{alpha}. The algorithm still chooses the variables. To specify
 #' which variables to use, supply \code{fixed_index_list} instead.
 #'
-#' Fixed cardinalities require \code{var_selection = "fwd"} and
-#' \code{intensive = FALSE}. A component cannot have both fixed indices
+#' Fixed cardinalities require \code{var_selection = "fwd"}. Both backends
+#' rank candidates by the squared-correlation criterion. A component
+#' cannot have both fixed indices
 #' and a fixed cardinality. The upper limit is the number of variables
 #' for the tall backend and \eqn{n-1} for the fat backend. For uSPCA,
 #' component \eqn{j} requires at least \eqn{j} variables.
 #'
-#' The fat backend currently supports regression-based forward variable
-#' selection only: \code{var_selection = "f"} and \code{intensive = FALSE}.
-#' Other combinations generate an error.
+#' The fat backend supports only non-intensive forward selection.
+#' Candidates are ranked by the increase in regression \eqn{R^2}.
+#' With adaptive \code{objective = "cvexp"}, cumulative variance is
+#' evaluated after adding each selected variable to decide when to stop.
 #'
 #' If both \code{n_comps} and \code{ncomp_by_cvexp} are supplied,
 #' \code{n_comps} takes precedence and automatic stopping by cumulative
@@ -428,7 +433,12 @@ spca = function(M,
   if (!is.logical(align_signs) || length(align_signs) != 1L ||
       !is.null(dim(align_signs)) || is.na(align_signs))
     stop("align_signs must be TRUE or FALSE", call. = FALSE)
-
+  
+  if (!is.null(fixed_cardinality)) {
+    objective = "r2"
+    intensive = FALSE
+  }
+  
   validate_spca_inputs(M = M,
                        alpha = alpha,
                        n_comps = n_comps,
@@ -479,12 +489,9 @@ spca = function(M,
     }
   }
   
-  if (!is.null(fixed_cardinality)) {
-    if (var_selection != "fwd" || intensive)
-      stop("fixed_cardinality requires forward selection with intensive = FALSE",
-           call. = FALSE)
-  }
-
+  if (!is.null(fixed_cardinality) && var_selection != "fwd")
+    stop("fixed_cardinality requires forward selection", call. = FALSE)
+  
   var_selection_cpp = switch(var_selection, 
                              "fwd" = 0,
                              "bkw" = 1,
@@ -510,9 +517,9 @@ spca = function(M,
               covariance/correlation matrix; using the tall backend")
       use_fat_backend = FALSE
     } else if (n < p) {
-        use_fat_backend = TRUE
+      use_fat_backend = TRUE
     } else {
-        warning("fat_matrix = TRUE ignored because the data matrix is not fat;
+      warning("fat_matrix = TRUE ignored because the data matrix is not fat;
                 using the tall backend")
       use_fat_backend = FALSE
     }
@@ -556,20 +563,20 @@ spca = function(M,
   fixed_card_cpp = NULL
   if (!is.null(fixed_cardinality))
     fixed_card_cpp = as.integer(rep_len(fixed_cardinality, ncomps_cpp))
-
+  
   indvec_in = NULL
   cardvec_in = NULL
   
   if (is.factor(fixed_index_list))
     fixed_index_list = fac2list(fixed_index_list)
-
+  
   if (!is.null(fixed_index_list)) {
     if (length(fixed_index_list) > ncomps_cpp) {
       warning("fixed_index_list has more elements than the number of components; extra elements are ignored",
               call. = FALSE)
       fixed_index_list = fixed_index_list[seq_len(ncomps_cpp)]
     }
-
+    
     for (j in seq_along(fixed_index_list)) {
       ind_j = fixed_index_list[[j]]
       if (is.null(ind_j) || length(ind_j) == 0L)
@@ -581,10 +588,10 @@ spca = function(M,
         fixed_index_list[[j]] = unique_ind_j
       }
     }
-
+    
     indvec_in = as.integer(unlist(fixed_index_list, use.names = FALSE)) - 1L
     cardvec_in = lengths(fixed_index_list)
-
+    
     fixed_components = which(cardvec_in > 0L)
     if ((method_cpp == "u") &&
         any(cardvec_in[fixed_components] < fixed_components))
@@ -612,7 +619,7 @@ spca = function(M,
     }
     if (center_data || scale_data) {
       M = standardize_data(M, center_data, scale_data)
-
+      
     }
     if (n < 2)
       stop("a data matrix needs at least two rows", call. = FALSE)
@@ -704,7 +711,7 @@ spca = function(M,
       spout$r[j] = -spout$r[j]
     }
   }
-
+  
   rownames(spout$weights) = var_names
   colnames(spout$weights) = paste0("sPC", 1:spout$ncomps)
   
@@ -786,7 +793,7 @@ spca = function(M,
   else {
     if ((is_datamatrix_M)) {
       out$scores = make_scores(M, spout$weights[, seq_len(spout$ncomps), 
-                                                 drop = FALSE])
+                                                drop = FALSE])
       colnames(out$scores) = paste0("sPC", seq_len(spout$ncomps))
     }
     else{

@@ -508,21 +508,14 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
   double cur_cvexp = oldcvexp;
   double cur_r2 = 0.0;
   
-  Eigen::MatrixXd K_rank;
-  if (stop_rule == 1)
-    K_rank = D;
-  
-  Eigen::MatrixXd Xw;
-  Eigen::VectorXd uw;
-  double u_norm2_0 = 0.0;
-  if (stop_rule == 0) {
-    Xw = X;
-    uw = u;
-    u_norm2_0 = u.squaredNorm();
-    if (u_norm2_0 <= 0.0)
-      Rcpp::stop("fwd_selectT: input u must have positive norm for stop_rule = 0");
-  }
-  
+  // Non-intensive forward selection always ranks by incremental R2.
+  // The objective determines when to stop, not how to rank candidates.
+  Eigen::MatrixXd Xw = X;
+  Eigen::VectorXd uw = u;
+  const double u_norm2_0 = u.squaredNorm();
+  if (u_norm2_0 <= 0.0)
+    Rcpp::stop("fwd_selectT: input u must have positive norm");
+
   int indmax = -1;
   double best_val = -1.0;
   
@@ -533,14 +526,9 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       continue;
     }
     
-    double val = 0.0;
-    if (stop_rule == 0) {
-      double uxj = uw.dot(Xw.col(j));
-      val = (uxj * uxj) / (u_norm2_0 * nor);
-    } else {
-      val = X.col(j).dot(K_rank * X.col(j)) / nor;
-    }
-    
+    const double uxj = uw.dot(Xw.col(j));
+    const double val = (uxj * uxj) / (u_norm2_0 * nor);
+
     if (val > best_val) {
       best_val = val;
       indmax = j;
@@ -560,7 +548,7 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
   indnot(indmax) = indmax;
   cardt = 1;
   
-  if (stop_rule == 0) {
+  {
     const Eigen::VectorXd xj = Xw.col(indmax);
     const double norj = xj.squaredNorm();
     if (norj > 0.0) {
@@ -601,7 +589,7 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       (fixed_card == 0 && stop_rule == 1 && cur_cvexp >= alpha * maxcvexp &&
        mincard <= 1)) {
     cvexp = cur_cvexp;
-    r2 = (stop_rule == 0) ? cur_r2 : compute_r2_subset_T(X, u, indSorted, cardt);
+    r2 = cur_r2;
     // A single selected index is already in selection order.
     return false;
   }
@@ -609,43 +597,25 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
   bool stopSelect = false;
   while (!stopSelect) {
     
-    if (stop_rule == 1) {
-      double ignored_vexp = 0.0;
-      deflT_rank1(X.col(ind(cardt - 1)), K_rank, ignored_vexp);
-    }
-    
     indmax = -1;
     best_val = -1.0;
     
     for (int j = 0; j < p; j++) {
       if (indnot(j) != -2) continue;
       
-      if (stop_rule == 0) {
-        double nor = Xw.col(j).squaredNorm();
-        if (nor <= 0.0) {
-          indnot(j) = -1;
-          continue;
-        }
-        double uxj = uw.dot(Xw.col(j));
-        double pr2 = (uxj * uxj) / (u_norm2_0 * nor);
-        if (pr2 > best_val) {
-          best_val = pr2;
-          indmax = j;
-        }
-      } else {
-        double nor = X.col(j).squaredNorm();
-        if (nor <= 0.0) {
-          indnot(j) = -1;
-          continue;
-        }
-        double rayq = X.col(j).dot(K_rank * X.col(j)) / nor;
-        if (rayq > best_val) {
-          best_val = rayq;
-          indmax = j;
-        }
+      const double nor = Xw.col(j).squaredNorm();
+      if (nor <= 0.0) {
+        indnot(j) = -1;
+        continue;
+      }
+      const double uxj = uw.dot(Xw.col(j));
+      const double pr2 = (uxj * uxj) / (u_norm2_0 * nor);
+      if (pr2 > best_val) {
+        best_val = pr2;
+        indmax = j;
       }
     }
-    
+
     if (indmax < 0 || best_val <= 0.0) {
       stopSelect = true;
       break;
@@ -655,7 +625,7 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
     indnot(indmax) = indmax;
     cardt++;
     
-    if (stop_rule == 0) {
+    {
       const Eigen::VectorXd xj = Xw.col(indmax);
       const double norj = xj.squaredNorm();
       if (norj > 0.0) {
@@ -672,15 +642,10 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       if (cur_r2 < 0.0) cur_r2 = 0.0;
       if (cur_r2 > 1.0) cur_r2 = 1.0;
       
-      if (fixed_card > 0) {
-        if (cardt >= fixed_card)
-          stopSelect = true;
-      } else if (cardt >= mincard && cur_r2 >= alpha)
-        stopSelect = true;
-      if (cardt == p)
-        stopSelect = true;
-      
-    } else {
+    }
+
+    // Only the accepted subset needs a CVEXP fit for adaptive stopping.
+    if (fixed_card == 0 && stop_rule == 1) {
       indSorted = ind.head(cardt);
       std::sort(indSorted.data(), indSorted.data() + cardt);
       if (exact_cvexp && comp_number > 0) {
@@ -700,17 +665,16 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
       }
       
       vexp = eigval;
-      
-      if (fixed_card > 0) {
-        if (cardt >= fixed_card)
-          stopSelect = true;
-      } else if (cardt >= mincard && cur_cvexp >= alpha * maxcvexp)
-        stopSelect = true;
-      if (cardt == p)
-        stopSelect = true;
     }
+
+    if (fixed_card > 0)
+      stopSelect = cardt >= fixed_card;
+    else if (cardt >= mincard)
+      stopSelect = stop_rule == 0 ? cur_r2 >= alpha
+                                  : cur_cvexp >= alpha * maxcvexp;
+    if (cardt == p) stopSelect = true;
   }
-  
+
   indSorted = ind.head(cardt);
   std::sort(indSorted.data(), indSorted.data() + cardt);
   
@@ -730,11 +694,8 @@ bool fwd_selectT(const Eigen::Ref<const Eigen::MatrixXd>& X,
     cur_cvexp = oldcvexp + eigval;
   
   cvexp = cur_cvexp;
-  if (stop_rule == 0)
-    r2 = cur_r2;
-  else
-    r2 = compute_r2_subset_T(X, u, indSorted, cardt);
-  
+  r2 = cur_r2;
+
   // Keep ind in selection order. Match the returned weights to that order;
   // all fits, scores and stopping calculations above retain their sorted basis.
   const Eigen::VectorXd sorted_weights = a.head(cardt);

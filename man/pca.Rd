@@ -118,9 +118,9 @@ summary(ho_pca)
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
-\code{\link{diagnostic_plot}()},
 \code{\link{eigvals}()},
 \code{\link{is.pca}()},
+\code{\link{plot.eigvals}()},
 \code{\link{plot.pca}()},
 \code{\link{print.eigvals}()},
 \code{\link{print.pca}()},

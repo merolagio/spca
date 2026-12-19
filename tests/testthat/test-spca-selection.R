@@ -63,3 +63,17 @@ test_that("fat backend issue eror unsupported selection options", {
   )
   
 })
+
+test_that("fat CVEXP stopping follows the regression selection path", {
+  set.seed(123)
+  X = scale(matrix(rnorm(24 * 40), 24))
+  fit = spca(X, n_comps = 2, objective = "cvexp", alpha = 0.85,
+             fat_matrix = TRUE, intensive = FALSE)
+  replay = spca(X, n_comps = 2, fixed_cardinality = fit$cardinality,
+                objective = "r2", fat_matrix = TRUE)
+  expect_equal(fit$indices, replay$indices)
+  expect_equal(abs(fit$weights), abs(replay$weights))
+  expect_equal(fit$rcvexp, replay$rcvexp)
+  expect_true(all(fit$rcvexp >= 0.85 - 1e-6))
+  expect_true(any(fit$cardinality > 1))
+})

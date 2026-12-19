@@ -25,6 +25,8 @@
 - `spca()` returns lists with weights and indices in the order they were
     selected. 
 - `spca()` produces weights with signs that give cor(sPC_j, PC_j) > 0.
+-  variable selection in the fat C++ backend  behaves as in the tall backend:
+    only `r2` is computed, regardless of which objective is chosen. 
 - `new_spca()` is more efficient and takes a `pca()` output to increase speed.
     Signs of the weights are aligned to give cor(sPC_j, PC_j) > 0.
 - fixed `compare_spca()`  with n_comps = 1

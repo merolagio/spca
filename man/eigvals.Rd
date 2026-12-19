@@ -99,9 +99,9 @@ ho_pca = pca(holzinger, n_comps = 4, screeplot = FALSE)
 Other pca: 
 \code{\link{aggregate_by_group}()},
 \code{\link{change_sign}()},
-\code{\link{diagnostic_plot}()},
 \code{\link{is.pca}()},
 \code{\link{pca}()},
+\code{\link{plot.eigvals}()},
 \code{\link{plot.pca}()},
 \code{\link{print.eigvals}()},
 \code{\link{print.pca}()},

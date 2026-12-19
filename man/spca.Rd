@@ -57,11 +57,13 @@ starting with \code{"b"} use backward elimination, and values starting with
 \item{objective}{\code{["cvexp"]} A character vector specifying the criterion
 for all components. Values starting with \code{"r"} use the
 squared-correlation criterion; values starting with \code{"c"} use
-cumulative variance explained.}
+cumulative variance explained. With fixed cardinality,
+\code{"r2"} is always used.}
 
 \item{intensive}{\code{[FALSE]} A logical value. If \code{TRUE}, the tall
 backend uses intensive forward CVEXP selection. This option is not
-available for fat matrices.}
+available for fat matrices and is silently disabled when
+\code{fixed_cardinality} is supplied.}
 
 \item{fat_matrix}{\code{[NULL]} A logical value or \code{NULL}. If
 \code{NULL}, data matrices with more columns than rows use the fat backend,
@@ -84,7 +86,8 @@ with a warning.}
 per component. \code{NULL} uses the usual stopping criterion. Supply one
 positive integer for all components or a vector of positive integers, one
 per component in extraction order. A vector requires an explicit
-\code{n_comps}.}
+\code{n_comps}. A non-NULL value silently sets
+\code{objective = "r2"} and \code{intensive = FALSE}.}
 
 \item{align_signs}{\code{[TRUE]} If \code{TRUE}, reverse the signs of weights
 and scores for components negatively correlated with their corresponding
@@ -161,15 +164,17 @@ after selecting the requested number of variables instead of stopping
 at \code{alpha}. The algorithm still chooses the variables. To specify
 which variables to use, supply \code{fixed_index_list} instead.
 
-Fixed cardinalities require \code{var_selection = "fwd"} and
-\code{intensive = FALSE}. A component cannot have both fixed indices
+Fixed cardinalities require \code{var_selection = "fwd"}. Both backends
+rank candidates by the squared-correlation criterion. A component
+cannot have both fixed indices
 and a fixed cardinality. The upper limit is the number of variables
 for the tall backend and \eqn{n-1} for the fat backend. For uSPCA,
 component \eqn{j} requires at least \eqn{j} variables.
 
-The fat backend currently supports regression-based forward variable
-selection only: \code{var_selection = "f"} and \code{intensive = FALSE}.
-Other combinations generate an error.
+The fat backend supports only non-intensive forward selection.
+Candidates are ranked by the increase in regression \eqn{R^2}.
+With adaptive \code{objective = "cvexp"}, cumulative variance is
+evaluated after adding each selected variable to decide when to stop.
 
 If both \code{n_comps} and \code{ncomp_by_cvexp} are supplied,
 \code{n_comps} takes precedence and automatic stopping by cumulative
