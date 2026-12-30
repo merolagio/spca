@@ -153,9 +153,8 @@ static bool spectra_leading(OpType& op, int nev, int dim,
 // If PM = true (default in R), only the requested leading eigenpairs are
 // computed with Spectra (Lanczos). For data matrices the cross product is
 // never formed: Spectra works with the operator X'X or XX'. Dense Eigen is
-// used instead when PM = false, when ncomps is at least half the dimension,
-// when the dimension is smaller than SPECTRA_MIN_DIM, or (with a warning)
-// when Spectra does not converge.
+// used when PM = false or all eigenpairs are requested. If Spectra fails
+// to converge, fall back to dense Eigen with a warning.
 //
 // @param M Numeric matrix. If data_matrix = true, M is a data matrix. If
 //   data_matrix = false, M is a covariance or correlation matrix.
@@ -199,7 +198,7 @@ Rcpp::List pcaC(const Eigen::Map<Eigen::MatrixXd>& M,
     const double denom = data_matrix ? double(n - 1) : 1.0;
 
     const int dim = fat_matrix ? n : M.cols();
-    bool use_spectra = PM && (dim >= SPECTRA_MIN_DIM) && (2 * ncomps < dim);
+    bool use_spectra = PM && ncomps < dim;
 
     Eigen::VectorXd eigenvalues;
     Eigen::MatrixXd vec;   // eigenvectors of the matrix actually decomposed

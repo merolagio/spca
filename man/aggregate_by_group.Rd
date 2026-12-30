@@ -33,32 +33,34 @@ aggregate_by_group(
 \method{aggregate_by_group}{pca}(object, ...)
 }
 \arguments{
-\item{object}{An object of class \code{pca} or \code{spca}.}
+\item{object}{An object of class \code{pca} or \code{spca}. #input}
 
-\item{variable_groups}{A vector or factor with one group label per variable.}
+\item{variable_groups}{A vector or factor with one group label per variable.
+#groups}
 
 \item{cols}{\code{[NULL]} An integer vector selecting components. If a single
 positive integer is supplied, components \code{1:cols} are included. If
-\code{NULL}, all components are included.}
+\code{NULL}, all components are included. #components}
 
 \item{only_nonzero}{\code{[TRUE]} A logical value indicating whether to omit
-variable_groups whose values are zero in every selected component.}
+variable_groups whose values are zero in every selected component.
+#sparsity #weights}
 
 \item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, aggregate
-percentage contributions; otherwise, aggregate weights.}
+percentage contributions; otherwise, aggregate weights. #weights}
 
 \item{digits}{\code{[ifelse(contributions,1,3)]} Number of digits used in
-printed output.}
+printed output. #format}
 
 \item{print_table}{\code{[TRUE]} A logical value indicating whether to print
-the table.}
+the table. #output}
 
 \item{return_table}{\code{[FALSE]} A logical value indicating whether to
-return the table visibly.}
+return the table visibly. #output}
 
 \item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
 one of \code{object} and \code{spca_obj}. Using the old argument name
-issues a warning.}
+issues a warning. #input}
 
 \item{...}{Additional arguments passed to \code{aggregate_by_group.spca}.}
 }

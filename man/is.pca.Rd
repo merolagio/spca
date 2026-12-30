@@ -7,7 +7,7 @@
 is.pca(x)
 }
 \arguments{
-\item{x}{An object to test.}
+\item{x}{An object to test. #input}
 }
 \value{
 A logical value: \code{TRUE} if the required class and core

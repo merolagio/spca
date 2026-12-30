@@ -27,43 +27,44 @@
 )
 }
 \arguments{
-\item{x}{An object of class \code{spca} or \code{pca}.}
+\item{x}{An object of class \code{spca} or \code{pca}. #input}
 
 \item{...}{Reserved for additional arguments. Unused arguments trigger an error.}
 
 \item{n_plot}{\code{[NULL]} An integer scalar or \code{NULL}. Number of
-components to plot. If \code{NULL}, all components in \code{x} are plotted.}
+components to plot. If \code{NULL}, all components in \code{x} are plotted.
+#components}
 
 \item{plot_type}{\code{["bars"]} A character vector. Plot type. Accepted
 values are \code{"bars"}, \code{"circular"}, and \code{"heatmap"}. The
-first character is enough for matching.}
+first character is enough for matching. #plot}
 
 \item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, plot
-percentage contributions; otherwise, plot L2 unit weights.}
+percentage contributions; otherwise, plot L2 unit weights. #weights}
 
 \item{only_nonzero}{\code{[TRUE]} A logical value. If \code{TRUE}, plot only
-variables with at least one nonzero weight.}
+variables with at least one nonzero weight. #sparsity #weights}
 
 \item{pc_weights}{\code{[NULL]} A numeric matrix, data frame, or \code{NULL}.
 Optional PCA weights or contributions to plot together with the SPCA values
-for comparison.}
+for comparison. #weights}
 
 \item{variable_groups}{\code{[NULL]} A vector, factor, or \code{NULL}.
 Optional grouping variable of length \eqn{p}, where \eqn{p} is the number
 of variables. If supplied, bars or tiles are colored by group instead of by
-component.}
+component. #groups}
 
 \item{plot_title}{\code{[NULL]} A character scalar or \code{NULL}. Optional
-plot title.}
+plot title. #plot #labels}
 
 \item{return_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, return the
-ggplot2 object.}
+ggplot2 object. #plot #output}
 
 \item{show_plot}{\code{[TRUE]} A logical value. If \code{TRUE}, print the
-plot.}
+plot. #plot #output}
 
 \item{controls}{\code{[list(...)]} A list of graphical controls. See the
-individual settings below.}
+individual settings below. #plot}
 }
 \value{
 If \code{return_plot = TRUE}, returns the ggplot2 object. Otherwise,
@@ -90,7 +91,7 @@ The entries in \code{controls} are:
 values are \code{"ggplot"}, \code{"cbb"}, \code{"printsafe"}, and
 \code{"bw"}. \code{"cbb"} is colorblind-friendly with black,
 \code{"printsafe"} is colorblind- and printer-friendly, \code{"bw"} uses
-gray tones, and \code{"ggplot"} uses the default ggplot2 scale.
+gray tones, and \code{"ggplot"} uses the default ggplot2 scale. #colours
 \item \code{variable_names} \code{["none"]} a character vector or
 \code{"auto"} or  \code{"none"}. If \code{"auto"}, row names of the weight
 matrix are used as variable names; if row names are missing, no variable
@@ -98,24 +99,25 @@ names are printed. \code{NULL} is a deprecated alias for \code{"auto"}
 retained for backward compatibility; using it emits a warning to use
 \code{"auto"} instead. If set to \code{"none"}, variable names are not
 shown. If a character vector of length \eqn{p} is supplied, it is used as
-the variable names.
+the variable names. #labels
 \item \code{legend_position} \code{["none"]} a character vector. Accepted
 values are \code{"none"}, \code{"bottom"}, \code{"right"}, \code{"top"},
-and \code{"left"}.
+and \code{"left"}. #plot #format
 \item \code{grid_type} \code{["horizontal"]} a character vector. Accepted
 values are \code{"horizontal"}, \code{"full"}, and \code{"none"}.
+#plot #format
 \item \code{facet_labels} \code{[NULL]} a character vector or \code{NULL}.
-Optional facet labels for components.
+Optional facet labels for components. #labels
 \item \code{legend_title} \code{[NULL]} a character scalar or \code{NULL}.
-Optional legend title.
+Optional legend title. #labels
 \item \code{x_axis_lab} \code{["variables"]} a character scalar. Label for
-the x axis.
+the x axis. #labels
 \item \code{adjust_labels_circ} \code{[NULL]} a numeric vector or
-\code{NULL}. Optional angular adjustments for circular plot labels.
+\code{NULL}. Optional angular adjustments for circular plot labels. #labels
 \item \code{flip_heatmap} \code{[FALSE]} a logical value. If \code{TRUE},
-flip the heatmap axes.
+flip the heatmap axes. #plot #format
 \item \code{heatmap_color_range} \code{["values"]} a character vector.
-Accepted values are \code{"values"} and \code{"unit"}.
+Accepted values are \code{"values"} and \code{"unit"}. #colours
 }
 
 When variable groups are supplied, a legend is needed to identify the groups;

@@ -3,7 +3,7 @@
 #' Check whether an object has class \code{pca} and contains the core
 #' elements produced by \code{pca()}.
 #'
-#' @param x An object to test.
+#' @param x An object to test. #input
 #'
 #' @details Performs a lightweight check of the class and the presence of
 #' core elements. It does not validate their values or dimensions.
@@ -70,27 +70,32 @@ summary.pca = function(
 #' Plot eigenvalues against component order or against theoretical
 #' Marchenko--Pastur quantiles. The QQ plot requires the full spectrum.
 #' Use \code{pca(..., pm = FALSE)} or \code{eigvals()} to obtain it.
-#' @param x A fitted \code{pca} or \code{eigvals} object.
-#' @param screeplot \code{[TRUE]} Include a scree plot.
+#' @param x A fitted \code{pca} or \code{eigvals} object. #input
+#' @param screeplot \code{[TRUE]} Include a scree plot. #plot #pca_diagnostics
 #' @param qq_plot \code{[FALSE]} Include a Wachter QQ plot.
+#'   #plot #pca_diagnostics
 #' @param combine_plots \code{[FALSE]} Show both panels side by side,
-#'   overriding \code{screeplot} and \code{qq_plot}.
+#'   provided both are enabled. Otherwise a warning is issued and only
+#'   enabled plots are shown. #plot #pca_diagnostics
 #' @param n_plot \code{[NULL]} Number of leading eigenvalues to plot.
-#'   The default uses all available eigenvalues.
+#'   The default uses all available eigenvalues. #components
 #' @param n_fitline \code{[NULL]} A positive value fits the QQ line to that many trailing
 #'   points. Negative values exclude that many leading points.
-#'   Zero or \code{NULL} omits the line.
+#'   Zero or \code{NULL} omits the line. #pca_diagnostics
 #' @param n_obs \code{[NULL]} Observation count for the QQ plot. Supply it
 #'   for covariance or correlation input if absent from the fit.
+#'   #pca_diagnostics
 #' @param cor \code{[TRUE]} Use the correlation matrix reference distribution.
+#'   #pca_diagnostics
 #' @param common_var \code{[NULL]} Common population variance required for
-#'   covariance matrices when \code{cor = FALSE}.
-#' @param addtitle \code{[TRUE]} Include panel titles.
-#' @param show_plot \code{[TRUE]} Print the requested plots.
+#'   covariance matrices when \code{cor = FALSE}. #pca_diagnostics
+#' @param addtitle \code{[TRUE]} Include panel titles. #labels
+#' @param show_plot \code{[TRUE]} Print the requested plots. #plot #output
 #' @param return_plot \code{[FALSE]} Return the plots for customization.
-#' @param n_vars \code{[NULL]} Variable count for the QQ plot.
-#' @param gamma \code{[NULL]} Aspect ratio for the QQ plot.
-#' @param ylab \code{["eigenvalues"]} Scree plot vertical axis label.
+#'   #plot #output
+#' @param n_vars \code{[NULL]} Variable count for the QQ plot. #pca_diagnostics
+#' @param gamma \code{[NULL]} Aspect ratio for the QQ plot. #pca_diagnostics
+#' @param ylab \code{["eigenvalues"]} Scree plot vertical axis label. #labels
 #' @param ... Additional arguments passed to the diagnostic method.
 #' @return With \code{return_plot = TRUE}, a ggplot for a single panel,
 #'   a list named \code{screeplot} and \code{qq_plot} for separate plots,
@@ -101,7 +106,8 @@ summary.pca = function(
 #' fit = eigvals(holzinger, n_obs = 144, screeplot = FALSE)
 #' diagnostic_plot(fit)
 #' diagnostic_plot(fit, screeplot = FALSE, qq_plot = TRUE)
-#' pl = diagnostic_plot(fit, combine_plots = TRUE, show_plot = FALSE,
+#' pl = diagnostic_plot(fit, qq_plot = TRUE, combine_plots = TRUE,
+#'                      show_plot = FALSE,
 #'                      return_plot = TRUE)
 #' @family pca
 #' @export
@@ -121,12 +127,19 @@ diagnostic_plot.pca = function(x, screeplot = TRUE, qq_plot = FALSE,
                     show_plot = show_plot, return_plot = return_plot)
   if (length(list(...))) stop("Unused arguments to diagnostic_plot", call. = FALSE)
   panels = list()
-  if (combine_plots || screeplot) {
+  if (combine_plots && (!screeplot || !qq_plot)) {
+    disabled = c("screeplot", "qq_plot")[!c(screeplot, qq_plot)]
+    reason = sprintf("%s is not produced with %s = FALSE", disabled, disabled)
+    warning("cannot combine figures because ", paste(reason, collapse = " and "),
+            call. = FALSE)
+    combine_plots = FALSE
+  }
+  if (screeplot) {
     panels$screeplot = scree_plot(x, n_plot = n_plot, ylab = ylab,
                                   addtitle = addtitle, show_plot = FALSE,
                                   return_plot = TRUE)
   }
-  if (combine_plots || qq_plot)
+  if (qq_plot)
     panels$qq_plot = mp_qqplot(x, n_vars = n_vars, gamma = gamma,
                                n_obs = n_obs, cor = cor, common_var = common_var,
                                n_plot = n_plot, n_fitline = n_fitline,

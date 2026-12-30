@@ -8,9 +8,9 @@
 }
 \arguments{
 \item{x}{An object of class \code{eigvals}, as returned by
-\code{\link{eigvals}()}.}
+\code{\link{eigvals}()}. #input}
 
-\item{digits}{\code{[2]} An integer scalar. Number of decimal places.}
+\item{digits}{\code{[2]} An integer scalar. Number of decimal places. #format}
 
 \item{...}{Further arguments. These are currently unused and trigger an
 error if supplied.}

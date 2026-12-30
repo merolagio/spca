@@ -5,26 +5,27 @@
 #' fitted object. By default, variables with only zero entries are omitted,
 #' and cumulative explained variance is shown at the bottom of the table.
 #'
-#' @param x An object of class \code{spca} or \code{pca}.
+#' @param x An object of class \code{spca} or \code{pca}. #input
 #' @param cols \code{[NULL]} An integer vector or \code{NULL}. Components to
 #'   print. If \code{NULL}, all components are printed. If a single integer is
-#'   supplied, components \code{1:cols} are printed.
+#'   supplied, components \code{1:cols} are printed. #components
 #' @param only_nonzero \code{[TRUE]} A logical value. If \code{TRUE}, print only
 #'   variables with at least one weight or contribution whose absolute value is
-#'   greater than or equal to \code{thresh_card}.
+#'   greater than or equal to \code{thresh_card}. #sparsity #weights
 #' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, print
 #'   weights scaled to unit \eqn{L_1} norm as percentage contributions;
-#'   otherwise, print L2 unit weights.
+#'   otherwise, print L2 unit weights. #weights
 #' @param digits \code{[3]} An integer scalar. Number of decimal places used
 #'   when printing weights. Contributions are printed as percentages with one
-#'   decimal place.
+#'   decimal place. #format
 #' @param thresh_card \code{[1e-7]} A numeric scalar. Values with absolute
 #'   magnitude below this threshold are treated as zero in the printed table.
+#'   #sparsity
 #' @param return_table \code{[FALSE]} A logical value. If \code{TRUE}, return
-#'   the formatted character matrix.
+#'   the formatted character matrix. #output
 #' @param component_names \code{[NULL]} A character vector or \code{NULL}.
 #'   Optional component names. If \code{NULL}, existing column names are used
-#'   when available; otherwise default names are assigned.
+#'   when available; otherwise default names are assigned. #labels #format
 #' @param ... Further arguments. These are currently unused and trigger an error
 #'   if supplied.
 #'

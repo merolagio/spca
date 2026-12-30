@@ -41,6 +41,12 @@ or the development version from GitHub
 remotes::install_github("merolagio/spca")
 ```
 
+## New features in version 2
+- added `Spectra` libraries functions to compute truncated eigendecomposition
+- added the function `eigvals()` that computes only eigenvalues for PCA diagnostics. `pca()` can then be called setting `n_comps` to the number chosen with `eigvals()` output, which uses the truncated eigendecompsition.
+- Added the `show_argument()` S3 generic to display documentation for individual
+   arguments or groups of related arguments, and their values in fitted objects
+
 ## Usage
 The  main function *spca()* computes the sparse weights and various statistics, such as the variance explained by each sparse component (sPC). print, summary and plot methods are available. PCA solutions stored as an `*spca*` object can be obtained with the function  *pca()*.
 
@@ -56,13 +62,21 @@ dim(holzinger)
 holzinger_scales
 ```
 
-### Preliminary PCA
-```{r pca_checks, message = FALSE, warning = FALSE, fig.show = "hold", out.width = "47%", fig.width = 4, fig.height = 4}
-ho_pca = pca(holzinger, screeplot =  TRUE, qq_plot = TRUE)
-summary(ho_pca, cols = 10)
+### PCA diagnostics
+Running PCA is not a requirement, however for small datasets, it is useful to inspect the dense solutions and choose the number of components to retain. 
+```{r eigval, message = FALSE, warning = FALSE, fig.show = "hold", out.width = "47%", fig.width = 8, fig.height = 4}
+show_argument(eigvals, group = "show_groups")
+show_argument(eigvals, group = "plot")
+eigvals(holzinger, qq_plot = TRUE, combine_plots = TRUE)
 ```
 
-The screeplot would call for four components while the qqplot indicates three. We can settle for 4 components, acknowledging that the fourth PC may be explaining mainly noise.
+The screeplot would call for four components while the qqplot indicates three. We settle for 4 components, acknowledging that the fourth PC may be explaining mainly noise.
+
+### Preliminary PCA
+```{r pca_checks, message = FALSE, warning = FALSE}
+ho_pca = pca(holzinger, n_comps = 4)
+summary(ho_pca)
+```
 
 ### Compute the sparse weights
 Important parameters in the `spca()` function are: 
@@ -74,7 +88,7 @@ cumulative variance explained (RCVEXP) by the sPCs, relative to that explained b
 - `method` the LS-SPCA method to use: "u" (for uncorrelated), "c" (for correlated) [default]) or "p" (for projection); 
 - `var_selection` which variable selection to use "forward" [default], "stepwise", or "backward"). 
 
-See the `spca` help for details on these and more parameters.
+See the `spca` help for details on these and more parameters. Or call `show_argument(pca, group  = "show_groups")` and take it from there.
 
 **The following command** computes four sPCs with default settings: `alpha = 0.95`, `var_selection = forward`, `method = "c"` that selects the `cSPCA` method. Hence, we expect each sPC to yield at least 95% cumulative VEXP, allowing some very mild correlation between sPCs.
 ```{r run_spca, message = FALSE, warning = FALSE}

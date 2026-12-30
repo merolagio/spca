@@ -22,39 +22,41 @@ or \code{spca} Object}
 )
 }
 \arguments{
-\item{object}{An object of class \code{spca} or \code{pca}.}
+\item{object}{An object of class \code{spca} or \code{pca}. #input}
 
 \item{...}{Further arguments. These are currently unused and trigger an error
 if supplied.}
 
 \item{cols}{\code{[NULL]} An integer vector of component indices or
 \code{NULL}. If \code{NULL}, all available components are included. If a
-single integer is supplied, components \code{1:cols} are included.}
+single integer is supplied, components \code{1:cols} are included.
+#components}
 
 \item{contributions}{\code{[TRUE]} A logical value. If \code{TRUE}, minimum
 nonzero values are computed from percentage contributions; otherwise, they
-are computed from weights.}
+are computed from weights. #weights}
 
 \item{variance_metrics}{\code{["both"]} A character vector. Controls which
 relative variance metrics are included. Accepted values are
 \code{"relative"}, \code{"cumulative_relative"}, \code{"both"}, and
-\code{"none"}.}
+\code{"none"}. #vexp}
 
 \item{min_weight}{\code{[FALSE]} A logical value. If \code{TRUE}, include the
-minimum nonzero weight or contribution.}
+minimum nonzero weight or contribution. #sparsity #weights}
 
 \item{cor_with_pc}{\code{[TRUE]} A logical value. If \code{TRUE}, include
-correlations between sPCs and the corresponding PCs when available.}
+correlations between sPCs and the corresponding PCs when available.
+#output #correlations}
 
 \item{return_table}{\code{[FALSE]} A logical value. If \code{TRUE}, return
-the raw numeric summary matrix.}
+the raw numeric summary matrix. #output}
 
 \item{print_table}{\code{[TRUE]} A logical value. If \code{TRUE}, print the
-formatted summary table.}
+formatted summary table. #output}
 
 \item{thresh_card}{\code{[1e-8]} A numeric scalar. Values with absolute
 magnitude at or below this threshold are treated as zero when computing
-cardinality.}
+cardinality. #sparsity}
 }
 \value{
 If \code{return_table = TRUE}, returns a numeric matrix with the

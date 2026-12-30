@@ -3,55 +3,58 @@
 #' Compute a principal component analysis (PCA) and return the result as an
 #' \code{spca} object, so that it can be used with \code{spca} methods.
 #'
-#' @param M A data matrix, correlation matrix, or covariance matrix.
+#' @param M A data matrix, correlation matrix, or covariance matrix. #input
 #' @param n_comps \code{[NULL]} An integer scalar or \code{NULL}. Number of
 #'   components to retain. If \code{NULL}, all components are retained up to the
-#'   maximum allowed by the selected backend.
+#'   maximum allowed by the selected backend. #components
 #' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
 #'   variables to zero mean. If \code{M} is detected as a data matrix and any
 #'   column mean is nonzero, centering is performed automatically.
+#'   #preprocessing
 #' @param scale_data \code{[FALSE]} A logical value. If \code{TRUE}, scale
-#'   variables.
+#'   variables. #preprocessing
 #' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
 #'   \code{NULL}, the backend is selected automatically: data matrices with
 #'   \eqn{n < p} use the fat backend and all other inputs use the tall backend.
 #'   If \code{TRUE}, request the fat backend. If \code{FALSE}, use the tall
 #'   backend. Covariance and correlation matrices always use the tall backend.
-#' @param screeplot \code{[TRUE]} A logical value. If \code{TRUE}, produce a
-#'   scree plot.
+#'   #computation
+#' @param screeplot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
+#'   scree plot. #plot #pca_diagnostics
 #' @param qq_plot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
-#'   Wachter qq-plot with \code{\link{diagnostic_plot}}.
+#'   Wachter qq-plot with \code{\link{diagnostic_plot}}. #plot #pca_diagnostics
+#' @param combine_plots \code{[FALSE]} Combine the scree and QQ plots
+#'   side by side. Both plots must be enabled. Otherwise a warning is
+#'   issued and only enabled plots are shown. #plot #pca_diagnostics
 #' @param n_obs \code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 #'   in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
 #'   is a covariance or correlation matrix. If not available, the Wachter
-#'   qq-plot cannot be produced.
+#'   qq-plot cannot be produced. #pca_diagnostics
 #' @param neigen_toplot \code{[NULL]} An integer scalar or \code{NULL}. Number
 #'   of eigenvalues to show in diagnostic plots. If \code{NULL}, all available
-#'   eigenvalues are shown.
+#'   eigenvalues are shown. #components #pca_diagnostics
 #' @param cor \code{[TRUE]} A logical value; the diagnostic plot uses
-#'   \code{common_var} for the Marchenko--Pastur quantiles.
+#'   \code{common_var} for the Marchenko--Pastur quantiles. #pca_diagnostics
 #' @param common_var \code{[NULL]} A positive numeric scalar or \code{NULL}.
 #'   Common population variance assumed for the Wachter qq-plot. Required when
 #'   \code{qq_plot = TRUE} and \code{cor = FALSE}. When \code{cor = TRUE}, the
-#'   reference variance is set to 1.
-#' @param pm \code{[TRUE]} A logical value. If \code{TRUE}, compute only the
-#'   \code{n_comps} leading eigenpairs with the Spectra truncated eigensolver.
-#'   For a data matrix the cross product is never formed. A full dense
-#'   eigendecomposition is used instead when \code{n_comps} is at least half the
-#'   number of variables (or observations, for the fat backend), or when this
-#'   number is smaller than 25. If \code{FALSE}, always use a full dense
-#'   eigendecomposition.
+#'   reference variance is set to 1. #pca_diagnostics
+#' @param pm \code{[TRUE]} Use Spectra for partial fits. With \code{FALSE}
+#'   or all components requested, use a full eigendecomposition. #computation
+#' @param eigenvalues \code{[NULL]} An \code{\link{eigvals}()} result or its
+#'   numeric eigenvalue vector, in decreasing order, from the same matrix
+#'   with identical preprocessing. #input #pca_diagnostics
 #' @param eps_pm \code{[1e-4]} Ignored; kept for backward compatibility. Spectra
-#'   uses a fixed tolerance of \code{1e-10}.
+#'   uses a fixed tolerance of \code{1e-10}. #computation
 #' @param maxiter_pm \code{[1000]} Ignored; kept for backward compatibility.
+#'   #computation
 #'
 #' @return An \code{pca_object} which is the same as an \code{\link{spca_object}} with an additional \code{eigenvalues} vector
 #'  containing the eigenvalues of the covariance (or correlation) matrix and
 #'  \code{n_obs} stores the number of observations, if a data
-#'  matrix is passed, or NULL. When the Spectra solver is used,
-#'  \code{eigenvalues} contains only the \code{n_comps} leading eigenvalues;
-#'  otherwise it contains the eigenvalues up to the rank used by the selected
-#'  backend.
+#'  matrix is passed, or NULL. Partial fits without plots or supplied
+#'  eigenvalues store only the leading eigenvalues. Otherwise the spectrum
+#'  is retained up to the maximum data rank.
 #'
 #' @details \code{n_comps} controls how many components are retained in the
 #' returned object.
@@ -65,10 +68,10 @@
 #' The fat backend computes PCA in row space and converts the retained
 #'  eigenvectors back to variable weights.
 #'
-#' The scree plot and the Wachter qq-plot need all eigenvalues. When only the
-#'  leading eigenvalues are available, the scree plot shows them with a
-#'  warning and the qq-plot is skipped with a warning. Use \code{pm = FALSE}
-#'  or \code{\link{eigvals}()} to obtain all eigenvalues.
+#' Either diagnostic uses the supplied spectrum or computes all eigenvalues
+#' without additional eigenvectors when needed. Spectra still computes the
+#' requested eigenpairs. If it fails to converge, a warning is issued and
+#' the full decomposition is used.
 #'
 #' @examples
 #' data(holzinger)
@@ -78,9 +81,10 @@
 #' @family pca
 #' @export
 pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
-               fat_matrix = NULL, screeplot = TRUE, qq_plot = FALSE,
+               fat_matrix = NULL, screeplot = FALSE, qq_plot = FALSE,
                n_obs = NULL, neigen_toplot = NULL, cor = TRUE,
-               common_var = NULL, pm = TRUE, eps_pm = 1e-4, maxiter_pm = 1000) {
+               common_var = NULL, pm = TRUE, eps_pm = 1e-4, maxiter_pm = 1000,
+               combine_plots = FALSE, eigenvalues = NULL) {
 
   # validation ==========
 
@@ -88,6 +92,7 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
                             scale_data = scale_data,
                             screeplot = screeplot,
                             qq_plot = qq_plot,
+                            combine_plots = combine_plots,
                             pm = pm)
 
   if (!vbool) {
@@ -180,6 +185,7 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
   if (!is.numeric(n_obs) && qq_plot) {
     warning("qq-plot cannot be produced because n_obs is not available")
     qq_plot = FALSE
+    combine_plots = FALSE
   }
 
   if (is_datamatrix_M) {
@@ -200,6 +206,28 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
                PM = pm,
                epsPM = eps_pm,
                maxiterPM = as.integer(maxiter_pm))
+
+  if (inherits(eigenvalues, "eigvals")) {
+    if (!isTRUE(eigenvalues$n_vars == p) ||
+        (is_datamatrix_M && !isTRUE(eigenvalues$n_obs == n)))
+      stop("eigvals dimensions do not match M")
+    eigenvalues = eigenvalues$eigenvalues
+  }
+  if (!is.null(eigenvalues)) {
+    if (!is.numeric(eigenvalues) || !is.null(dim(eigenvalues)) ||
+        length(eigenvalues) < rank_M || length(eigenvalues) > min(n, p) ||
+        any(!is.finite(eigenvalues)) || is.unsorted(-eigenvalues))
+      stop("eigenvalues must contain the complete spectrum in decreasing order")
+    k = seq_len(min(rank_M, n_comps))
+    if (!isTRUE(all.equal(as.numeric(eigenvalues[k]),
+                          as.numeric(pcout$eigenvalues[k]), tolerance = 1e-7)) ||
+        !isTRUE(all.equal(sum(eigenvalues), as.numeric(pcout$totvar),
+                          tolerance = 1e-7)))
+      stop("eigenvalues do not match M. Check the data and preprocessing.")
+    pcout$eigenvalues = eigenvalues
+  } else if ((screeplot || qq_plot) && length(pcout$eigenvalues) < rank_M) {
+    pcout$eigenvalues = eigvalsC(M, data_matrix = is_datamatrix_M)$eigenvalues
+  }
 
   # output   ====
   weights = pcout$weights
@@ -243,13 +271,7 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
 
   # plots =============
 
-  if (qq_plot && (length(out$eigenvalues) < pca_full_rank(out))) {
-    warning("the qq-plot needs all eigenvalues and is skipped; use pm = FALSE
-            or eigvals()")
-    qq_plot = FALSE
-  }
-
-  if (screeplot || qq_plot) {
+  if (screeplot || qq_plot || combine_plots) {
 
     if (is.null(neigen_toplot))
       neigen_toplot = length(out$eigenvalues)
@@ -266,6 +288,7 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
     }
 
     diagnostic_plot(out, screeplot = screeplot, qq_plot = qq_plot,
+                    combine_plots = combine_plots,
                     n_plot = neigen_toplot, n_obs = n_obs, cor = cor,
                     common_var = common_var)
   }
@@ -278,8 +301,9 @@ pca = function(M, n_comps = NULL, center_data = FALSE, scale_data = FALSE,
 #'
 #' Return the ggplot2 theme used by the PCA diagnostic plots.
 #'
-#' @param base_size \code{[12]} A numeric scalar. Base font size.
+#' @param base_size \code{[12]} A numeric scalar. Base font size. #plot #format
 #' @param base_family \code{[""]} A character scalar. Base font family.
+#'   #plot #format
 #'
 #' @return A ggplot2 theme object.
 #' @noRd

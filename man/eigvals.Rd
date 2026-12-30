@@ -14,46 +14,52 @@ eigvals(
   neigen_toplot = NULL,
   cor = TRUE,
   common_var = NULL,
-  print_vexp = FALSE
+  print_vexp = FALSE,
+  combine_plots = FALSE
 )
 }
 \arguments{
-\item{M}{A data matrix, correlation matrix, or covariance matrix.}
+\item{M}{A data matrix, correlation matrix, or covariance matrix. #input}
 
 \item{center_data}{\code{[FALSE]} A logical value. If \code{TRUE}, center
 variables to zero mean. If \code{M} is detected as a data matrix and any
-column mean is nonzero, centering is performed automatically.}
+column mean is nonzero, centering is performed automatically.
+#preprocessing}
 
 \item{scale_data}{\code{[FALSE]} A logical value. If \code{TRUE}, scale
 variables to unit variance, so that the eigenvalues are those of the
-correlation matrix.}
+correlation matrix. #preprocessing}
 
 \item{screeplot}{\code{[TRUE]} A logical value. If \code{TRUE}, produce a
-scree plot with \code{\link{diagnostic_plot}}.}
+scree plot with \code{\link{diagnostic_plot}}. #plot #pca_diagnostics}
 
 \item{qq_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, produce a
-Wachter qq-plot with \code{\link{diagnostic_plot}}.}
+Wachter qq-plot with \code{\link{diagnostic_plot}}. #plot #pca_diagnostics}
 
 \item{n_obs}{\code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
 is a covariance or correlation matrix. Ignored when \code{M} is a data
-matrix.}
+matrix. #pca_diagnostics}
 
 \item{neigen_toplot}{\code{[NULL]} An integer scalar or \code{NULL}. Number
 of eigenvalues to show in the plots and in the printout. If \code{NULL},
-all eigenvalues are shown.}
+all eigenvalues are shown. #components #pca_diagnostics}
 
 \item{cor}{\code{[TRUE]} A logical value. Passed to \code{\link{diagnostic_plot}}:
 if \code{TRUE}, the reference variance of the Marchenko--Pastur quantiles
-is 1.}
+is 1. #pca_diagnostics}
 
 \item{common_var}{\code{[NULL]} A positive numeric scalar or \code{NULL}.
 Common population variance assumed for the Wachter qq-plot. Required when
-\code{qq_plot = TRUE} and \code{cor = FALSE}.}
+\code{qq_plot = TRUE} and \code{cor = FALSE}. #pca_diagnostics}
 
 \item{print_vexp}{\code{[FALSE]} A logical value. If \code{TRUE}, print the
 eigenvalues with the proportions of variance explained and cumulative
-variance explained.}
+variance explained. #vexp #output}
+
+\item{combine_plots}{\code{[FALSE]} Combine the scree and QQ plots
+side by side. Both plots must be enabled. Otherwise a warning is
+issued and only enabled plots are shown. #plot #pca_diagnostics}
 }
 \value{
 An object of class \code{eigvals}: a list with elements

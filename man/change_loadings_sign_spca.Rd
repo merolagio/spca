@@ -7,10 +7,10 @@
 change_loadings_sign_spca(spca_obj, index_to_change)
 }
 \arguments{
-\item{spca_obj}{An object of class \code{spca}.}
+\item{spca_obj}{An object of class \code{spca}. #input}
 
 \item{index_to_change}{An integer vector of component indices whose signs
-should be changed.}
+should be changed. #components #weights}
 }
 \value{
 The modified \code{spca_obj}.

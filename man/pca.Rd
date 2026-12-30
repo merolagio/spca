@@ -10,7 +10,7 @@ pca(
   center_data = FALSE,
   scale_data = FALSE,
   fat_matrix = NULL,
-  screeplot = TRUE,
+  screeplot = FALSE,
   qq_plot = FALSE,
   n_obs = NULL,
   neigen_toplot = NULL,
@@ -18,73 +18,80 @@ pca(
   common_var = NULL,
   pm = TRUE,
   eps_pm = 1e-04,
-  maxiter_pm = 1000
+  maxiter_pm = 1000,
+  combine_plots = FALSE,
+  eigenvalues = NULL
 )
 }
 \arguments{
-\item{M}{A data matrix, correlation matrix, or covariance matrix.}
+\item{M}{A data matrix, correlation matrix, or covariance matrix. #input}
 
 \item{n_comps}{\code{[NULL]} An integer scalar or \code{NULL}. Number of
 components to retain. If \code{NULL}, all components are retained up to the
-maximum allowed by the selected backend.}
+maximum allowed by the selected backend. #components}
 
 \item{center_data}{\code{[FALSE]} A logical value. If \code{TRUE}, center
 variables to zero mean. If \code{M} is detected as a data matrix and any
-column mean is nonzero, centering is performed automatically.}
+column mean is nonzero, centering is performed automatically.
+#preprocessing}
 
 \item{scale_data}{\code{[FALSE]} A logical value. If \code{TRUE}, scale
-variables.}
+variables. #preprocessing}
 
 \item{fat_matrix}{\code{[NULL]} A logical value or \code{NULL}. If
 \code{NULL}, the backend is selected automatically: data matrices with
 \eqn{n < p} use the fat backend and all other inputs use the tall backend.
 If \code{TRUE}, request the fat backend. If \code{FALSE}, use the tall
-backend. Covariance and correlation matrices always use the tall backend.}
+backend. Covariance and correlation matrices always use the tall backend.
+#computation}
 
-\item{screeplot}{\code{[TRUE]} A logical value. If \code{TRUE}, produce a
-scree plot.}
+\item{screeplot}{\code{[FALSE]} A logical value. If \code{TRUE}, produce a
+scree plot. #plot #pca_diagnostics}
 
 \item{qq_plot}{\code{[FALSE]} A logical value. If \code{TRUE}, produce a
-Wachter qq-plot with \code{\link{diagnostic_plot}}.}
+Wachter qq-plot with \code{\link{diagnostic_plot}}. #plot #pca_diagnostics}
 
 \item{n_obs}{\code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
 is a covariance or correlation matrix. If not available, the Wachter
-qq-plot cannot be produced.}
+qq-plot cannot be produced. #pca_diagnostics}
 
 \item{neigen_toplot}{\code{[NULL]} An integer scalar or \code{NULL}. Number
 of eigenvalues to show in diagnostic plots. If \code{NULL}, all available
-eigenvalues are shown.}
+eigenvalues are shown. #components #pca_diagnostics}
 
 \item{cor}{\code{[TRUE]} A logical value; the diagnostic plot uses
-\code{common_var} for the Marchenko--Pastur quantiles.}
+\code{common_var} for the Marchenko--Pastur quantiles. #pca_diagnostics}
 
 \item{common_var}{\code{[NULL]} A positive numeric scalar or \code{NULL}.
 Common population variance assumed for the Wachter qq-plot. Required when
 \code{qq_plot = TRUE} and \code{cor = FALSE}. When \code{cor = TRUE}, the
-reference variance is set to 1.}
+reference variance is set to 1. #pca_diagnostics}
 
-\item{pm}{\code{[TRUE]} A logical value. If \code{TRUE}, compute only the
-\code{n_comps} leading eigenpairs with the Spectra truncated eigensolver.
-For a data matrix the cross product is never formed. A full dense
-eigendecomposition is used instead when \code{n_comps} is at least half the
-number of variables (or observations, for the fat backend), or when this
-number is smaller than 25. If \code{FALSE}, always use a full dense
-eigendecomposition.}
+\item{pm}{\code{[TRUE]} Use Spectra for partial fits. With \code{FALSE}
+or all components requested, use a full eigendecomposition. #computation}
 
 \item{eps_pm}{\code{[1e-4]} Ignored; kept for backward compatibility. Spectra
-uses a fixed tolerance of \code{1e-10}.}
+uses a fixed tolerance of \code{1e-10}. #computation}
 
-\item{maxiter_pm}{\code{[1000]} Ignored; kept for backward compatibility.}
+\item{maxiter_pm}{\code{[1000]} Ignored; kept for backward compatibility.
+#computation}
+
+\item{combine_plots}{\code{[FALSE]} Combine the scree and QQ plots
+side by side. Both plots must be enabled. Otherwise a warning is
+issued and only enabled plots are shown. #plot #pca_diagnostics}
+
+\item{eigenvalues}{\code{[NULL]} An \code{\link{eigvals}()} result or its
+numeric eigenvalue vector, in decreasing order, from the same matrix
+with identical preprocessing. #input #pca_diagnostics}
 }
 \value{
 An \code{pca_object} which is the same as an \code{\link{spca_object}} with an additional \code{eigenvalues} vector
 containing the eigenvalues of the covariance (or correlation) matrix and
 \code{n_obs} stores the number of observations, if a data
-matrix is passed, or NULL. When the Spectra solver is used,
-\code{eigenvalues} contains only the \code{n_comps} leading eigenvalues;
-otherwise it contains the eigenvalues up to the rank used by the selected
-backend.
+matrix is passed, or NULL. Partial fits without plots or supplied
+eigenvalues store only the leading eigenvalues. Otherwise the spectrum
+is retained up to the maximum data rank.
 }
 \description{
 Compute a principal component analysis (PCA) and return the result as an
@@ -103,10 +110,10 @@ cannot be computed and are returned as \code{NULL}.
 The fat backend computes PCA in row space and converts the retained
 eigenvectors back to variable weights.
 
-The scree plot and the Wachter qq-plot need all eigenvalues. When only the
-leading eigenvalues are available, the scree plot shows them with a
-warning and the qq-plot is skipped with a warning. Use \code{pm = FALSE}
-or \code{\link{eigvals}()} to obtain all eigenvalues.
+Either diagnostic uses the supplied spectrum or computes all eigenvalues
+without additional eigenvectors when needed. Spectra still computes the
+requested eigenpairs. If it fails to converge, a warning is issued and
+the full decomposition is used.
 }
 \examples{
 data(holzinger)

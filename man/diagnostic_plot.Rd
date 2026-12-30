@@ -64,43 +64,48 @@ diagnostic_plot(x, ...)
 )
 }
 \arguments{
-\item{x}{A fitted \code{pca} or \code{eigvals} object.}
+\item{x}{A fitted \code{pca} or \code{eigvals} object. #input}
 
-\item{screeplot}{\code{[TRUE]} Include a scree plot.}
+\item{screeplot}{\code{[TRUE]} Include a scree plot. #plot #pca_diagnostics}
 
-\item{qq_plot}{\code{[FALSE]} Include a Wachter QQ plot.}
+\item{qq_plot}{\code{[FALSE]} Include a Wachter QQ plot.
+#plot #pca_diagnostics}
 
 \item{n_plot}{\code{[NULL]} Number of leading eigenvalues to plot.
-The default uses all available eigenvalues.}
+The default uses all available eigenvalues. #components}
 
 \item{n_fitline}{\code{[NULL]} A positive value fits the QQ line to that many trailing
 points. Negative values exclude that many leading points.
-Zero or \code{NULL} omits the line.}
+Zero or \code{NULL} omits the line. #pca_diagnostics}
 
 \item{n_obs}{\code{[NULL]} Observation count for the QQ plot. Supply it
-for covariance or correlation input if absent from the fit.}
+for covariance or correlation input if absent from the fit.
+#pca_diagnostics}
 
-\item{cor}{\code{[TRUE]} Use the correlation matrix reference distribution.}
+\item{cor}{\code{[TRUE]} Use the correlation matrix reference distribution.
+#pca_diagnostics}
 
 \item{common_var}{\code{[NULL]} Common population variance required for
-covariance matrices when \code{cor = FALSE}.}
+covariance matrices when \code{cor = FALSE}. #pca_diagnostics}
 
 \item{...}{Additional arguments passed to the diagnostic method.}
 
 \item{combine_plots}{\code{[FALSE]} Show both panels side by side,
-overriding \code{screeplot} and \code{qq_plot}.}
+provided both are enabled. Otherwise a warning is issued and only
+enabled plots are shown. #plot #pca_diagnostics}
 
-\item{addtitle}{\code{[TRUE]} Include panel titles.}
+\item{addtitle}{\code{[TRUE]} Include panel titles. #labels}
 
-\item{show_plot}{\code{[TRUE]} Print the requested plots.}
+\item{show_plot}{\code{[TRUE]} Print the requested plots. #plot #output}
 
-\item{return_plot}{\code{[FALSE]} Return the plots for customization.}
+\item{return_plot}{\code{[FALSE]} Return the plots for customization.
+#plot #output}
 
-\item{n_vars}{\code{[NULL]} Variable count for the QQ plot.}
+\item{n_vars}{\code{[NULL]} Variable count for the QQ plot. #pca_diagnostics}
 
-\item{gamma}{\code{[NULL]} Aspect ratio for the QQ plot.}
+\item{gamma}{\code{[NULL]} Aspect ratio for the QQ plot. #pca_diagnostics}
 
-\item{ylab}{\code{["eigenvalues"]} Scree plot vertical axis label.}
+\item{ylab}{\code{["eigenvalues"]} Scree plot vertical axis label. #labels}
 }
 \value{
 With \code{return_plot = TRUE}, a ggplot for a single panel,
@@ -118,7 +123,8 @@ Use \code{pca(..., pm = FALSE)} or \code{eigvals()} to obtain it.
 fit = eigvals(holzinger, n_obs = 144, screeplot = FALSE)
 diagnostic_plot(fit)
 diagnostic_plot(fit, screeplot = FALSE, qq_plot = TRUE)
-pl = diagnostic_plot(fit, combine_plots = TRUE, show_plot = FALSE,
+pl = diagnostic_plot(fit, qq_plot = TRUE, combine_plots = TRUE,
+                     show_plot = FALSE,
                      return_plot = TRUE)
 }
 \seealso{

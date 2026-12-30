@@ -24,25 +24,25 @@ show_correlations(
 )
 }
 \arguments{
-\item{object}{An object of class \code{pca} or \code{spca}.}
+\item{object}{An object of class \code{pca} or \code{spca}. #input}
 
 \item{type}{\code{["both"]} A character value specifying which correlations
 to show. Values beginning with \code{"s"}, \code{"p"}, or \code{"b"} select
 the mutual sPC correlations, the correlations with the corresponding PCs,
-or both, respectively.}
+or both, respectively. #output #correlations}
 
 \item{digits}{\code{[2]} A non-negative integer scalar. Number of decimal
-places used for printing. Returned matrices are not rounded.}
+places used for printing. Returned matrices are not rounded. #format}
 
 \item{print_matrices}{\code{[TRUE]} A logical value. If \code{TRUE}, print
-the requested correlations.}
+the requested correlations. #output}
 
 \item{return_matrices}{\code{[FALSE]} A logical value. If \code{TRUE}, return
-the requested unrounded numeric matrix or matrices.}
+the requested unrounded numeric matrix or matrices. #output}
 
 \item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
 one of \code{object} and \code{spca_obj}. Using the old argument name
-issues a warning.}
+issues a warning. #input}
 }
 \value{
 If \code{return_matrices = TRUE}, a numeric matrix when one type of

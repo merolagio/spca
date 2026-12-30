@@ -267,37 +267,37 @@ validate_spca_inputs =
 #'
 #' @param M A numeric matrix or data frame. If \code{M} is square, it is treated
 #'   as a covariance/correlation matrix and the tall backend is used. Otherwise,
-#'   \code{M} is treated as an \eqn{n \times p} data matrix.
+#'   \code{M} is treated as an \eqn{n \times p} data matrix. #input
 #' @param n_comps \code{[NULL]} A nonnegative integer scalar or \code{NULL}.
 #'   Number of components to compute. If \code{NULL}, \code{ncomp_by_cvexp} is
 #'   used to determine the number of components. At least one of \code{n_comps}
-#'   and \code{ncomp_by_cvexp} must be supplied.
+#'   and \code{ncomp_by_cvexp} must be supplied. #components
 #' @param alpha \code{[0.95]} A numeric scalar in \eqn{(0, 1]}. Target retained
 #'   proportion used by variable selection. Ignored for stopping when
-#'   \code{fixed_cardinality} is supplied.
+#'   \code{fixed_cardinality} is supplied. #selection #sparsity #vexp
 #' @param ncomp_by_cvexp \code{[NULL]} A numeric scalar in \eqn{(0, 1]} or
 #'   \code{NULL}. If \code{n_comps = NULL}, components are computed until
-#'   cumulative variance explained reaches this value.
+#'   cumulative variance explained reaches this value. #components #vexp
 #' @param method \code{["cspca"]} A character vector. LS-SPCA variant. Accepted
 #'   values are \code{"cspca"}, \code{"uspca"}, and \code{"pspca"}; only the
-#'   first letter is used.
+#'   first letter is used. #algorithm
 #' @param var_selection \code{["fwd"]} A character vector. Variable-selection
 #'   algorithm. Values starting with \code{"f"} use forward selection, values
 #'   starting with \code{"b"} use backward elimination, and values starting with
-#'   \code{"s"} use forward-stepwise selection.
+#'   \code{"s"} use forward-stepwise selection. #selection #algorithm
 #' @param objective \code{["cvexp"]} A character vector specifying the criterion
 #'   for all components. Values starting with \code{"r"} use the
 #'   squared-correlation criterion; values starting with \code{"c"} use
 #'   cumulative variance explained. With fixed cardinality,
-#'   \code{"r2"} is always used.
+#'   \code{"r2"} is always used. #selection #algorithm
 #' @param intensive \code{[FALSE]} A logical value. If \code{TRUE}, the tall
 #'   backend uses intensive forward CVEXP selection. This option is not
 #'   available for fat matrices and is silently disabled when
-#'   \code{fixed_cardinality} is supplied.
+#'   \code{fixed_cardinality} is supplied. #selection #algorithm
 #' @param fat_matrix \code{[NULL]} A logical value or \code{NULL}. If
 #'   \code{NULL}, data matrices with more columns than rows use the fat backend,
 #'   and all other inputs use the tall backend. If \code{TRUE}, the fat backend
-#'   is requested. If \code{FALSE}, the tall backend is used.
+#'   is requested. If \code{FALSE}, the tall backend is used. #computation
 #' @param fixed_index_list \code{[NULL]} A list of integer-valued vectors, a
 #'   factor, or \code{NULL}. Each list element gives the fixed variable indices
 #'   for the corresponding component. A \code{NULL} or empty element requests
@@ -308,38 +308,39 @@ validate_spca_inputs =
 #'   as a shorthand for assigning variables to component-specific groups.
 #'   Duplicate indices within a component are removed with a warning. If the
 #'   list is longer than the number of components, extra elements are ignored
-#'   with a warning.
+#'   with a warning. #selection #sparsity #groups
 #' @param fixed_cardinality \code{[NULL]} Optional number of variables to select
 #'   per component. \code{NULL} uses the usual stopping criterion. Supply one
 #'   positive integer for all components or a vector of positive integers, one
 #'   per component in extraction order. A vector requires an explicit
 #'   \code{n_comps}. A non-NULL value silently sets
-#'   \code{objective = "r2"} and \code{intensive = FALSE}.
+#'   \code{objective = "r2"} and \code{intensive = FALSE}. #selection #sparsity
 #' @param align_signs \code{[TRUE]} If \code{TRUE}, reverse the signs of weights
 #'   and scores for components negatively correlated with their corresponding
-#'   PCs. Zero correlations leave signs unchanged.
+#'   PCs. Zero correlations leave signs unchanged. #weights
 #' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
 #'   data-matrix columns before fitting. Ignored when \code{M} is treated as a
-#'   covariance/correlation matrix.
+#'   covariance/correlation matrix. #preprocessing
 #' @param scale_data \code{[FALSE]} A logical value. If \code{TRUE}, scale
 #'   data-matrix columns before fitting. Ignored when \code{M} is treated as a
-#'   covariance/correlation matrix.
+#'   covariance/correlation matrix. #preprocessing
 #' @param pm_weights \code{[TRUE]} A logical value. If \code{TRUE}, compute the
 #'   leading eigenvectors of the (deflated) covariance matrix with the Spectra
 #'   truncated eigensolver. If \code{FALSE}, use a full dense
-#'   eigendecomposition.
+#'   eigendecomposition. #computation
 #' @param eps_pm_weights \code{[1e-4]} Ignored; kept for backward compatibility.
-#'   Spectra uses a fixed tolerance of \code{1e-10}.
+#'   Spectra uses a fixed tolerance of \code{1e-10}. #computation
 #' @param maxiter_pm_weights \code{[1000]} Ignored; kept for backward
-#'   compatibility.
+#'   compatibility. #computation
 #' @param pm_varsel \code{[TRUE]} A logical value. If \code{TRUE}, the
 #'   generalized eigenproblems inside variable selection are solved with Spectra
 #'   for subsets of 25 or more variables and with a dense eigendecomposition for
 #'   smaller subsets. If \code{FALSE}, a dense eigendecomposition is always
-#'   used.
+#'   used. #computation
 #' @param eps_pm_varsel \code{[1e-4]} Ignored; kept for backward compatibility.
+#'   #computation
 #' @param maxiter_pm_varsel \code{[500]} Ignored; kept for backward
-#'   compatibility.
+#'   compatibility. #computation
 #'
 #' @details Lists indices and weights_list are paired in selection order (retained entry order for forward-stepwise selection). Backward elimination uses original variable order; fixed supports preserve the supplied order. The weights matrix always uses original variable order.
 #'

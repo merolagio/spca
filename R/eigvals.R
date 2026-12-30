@@ -5,33 +5,37 @@
 #' variance explained. Optionally produce a scree plot and a Wachter
 #' qq-plot, and print the variance explained.
 #'
-#' @param M A data matrix, correlation matrix, or covariance matrix.
+#' @param M A data matrix, correlation matrix, or covariance matrix. #input
 #' @param center_data \code{[FALSE]} A logical value. If \code{TRUE}, center
 #'   variables to zero mean. If \code{M} is detected as a data matrix and any
 #'   column mean is nonzero, centering is performed automatically.
+#'   #preprocessing
 #' @param scale_data \code{[FALSE]} A logical value. If \code{TRUE}, scale
 #'   variables to unit variance, so that the eigenvalues are those of the
-#'   correlation matrix.
+#'   correlation matrix. #preprocessing
 #' @param screeplot \code{[TRUE]} A logical value. If \code{TRUE}, produce a
-#'   scree plot with \code{\link{diagnostic_plot}}.
+#'   scree plot with \code{\link{diagnostic_plot}}. #plot #pca_diagnostics
 #' @param qq_plot \code{[FALSE]} A logical value. If \code{TRUE}, produce a
-#'   Wachter qq-plot with \code{\link{diagnostic_plot}}.
+#'   Wachter qq-plot with \code{\link{diagnostic_plot}}. #plot #pca_diagnostics
+#' @param combine_plots \code{[FALSE]} Combine the scree and QQ plots
+#'   side by side. Both plots must be enabled. Otherwise a warning is
+#'   issued and only enabled plots are shown. #plot #pca_diagnostics
 #' @param n_obs \code{[NULL]} An integer scalar or \code{NULL}. Number of rows
 #'   in the original data set. Required when \code{qq_plot = TRUE} and \code{M}
 #'   is a covariance or correlation matrix. Ignored when \code{M} is a data
-#'   matrix.
+#'   matrix. #pca_diagnostics
 #' @param neigen_toplot \code{[NULL]} An integer scalar or \code{NULL}. Number
 #'   of eigenvalues to show in the plots and in the printout. If \code{NULL},
-#'   all eigenvalues are shown.
+#'   all eigenvalues are shown. #components #pca_diagnostics
 #' @param cor \code{[TRUE]} A logical value. Passed to \code{\link{diagnostic_plot}}:
 #'   if \code{TRUE}, the reference variance of the Marchenko--Pastur quantiles
-#'   is 1.
+#'   is 1. #pca_diagnostics
 #' @param common_var \code{[NULL]} A positive numeric scalar or \code{NULL}.
 #'   Common population variance assumed for the Wachter qq-plot. Required when
-#'   \code{qq_plot = TRUE} and \code{cor = FALSE}.
+#'   \code{qq_plot = TRUE} and \code{cor = FALSE}. #pca_diagnostics
 #' @param print_vexp \code{[FALSE]} A logical value. If \code{TRUE}, print the
 #'   eigenvalues with the proportions of variance explained and cumulative
-#'   variance explained.
+#'   variance explained. #vexp #output
 #'
 #' @details For a data matrix \eqn{X} (centred, and scaled if requested),
 #'   the eigenvalues are those of the covariance matrix \eqn{X'X/(n - 1)},
@@ -69,7 +73,7 @@
 eigvals = function(M, center_data = FALSE, scale_data = FALSE,
                    screeplot = TRUE, qq_plot = FALSE, n_obs = NULL,
                    neigen_toplot = NULL, cor = TRUE, common_var = NULL,
-                   print_vexp = FALSE) {
+                   print_vexp = FALSE, combine_plots = FALSE) {
 
   # validation ==========
 
@@ -77,6 +81,7 @@ eigvals = function(M, center_data = FALSE, scale_data = FALSE,
                             scale_data = scale_data,
                             screeplot = screeplot,
                             qq_plot = qq_plot,
+                            combine_plots = combine_plots,
                             cor = cor,
                             print_vexp = print_vexp)
   if (!vbool) {
@@ -161,10 +166,12 @@ eigvals = function(M, center_data = FALSE, scale_data = FALSE,
   if (qq_plot && is.null(n_obs)) {
     warning("qq-plot cannot be produced because n_obs is not available")
     qq_plot = FALSE
+    combine_plots = FALSE
   }
 
-  if (screeplot || qq_plot)
+  if (screeplot || qq_plot || combine_plots)
     diagnostic_plot(out, screeplot = screeplot, qq_plot = qq_plot,
+                    combine_plots = combine_plots,
                     cor = cor, common_var = common_var, n_plot = neigen_toplot)
 
   invisible(out)
@@ -209,8 +216,8 @@ mp_qqplot.eigvals = function(
 #' Print the eigenvalues stored in an \code{eigvals} object.
 #'
 #' @param x An object of class \code{eigvals}, as returned by
-#'   \code{\link{eigvals}()}.
-#' @param digits \code{[2]} An integer scalar. Number of decimal places.
+#'   \code{\link{eigvals}()}. #input
+#' @param digits \code{[2]} An integer scalar. Number of decimal places. #format
 #' @param ... Further arguments. These are currently unused and trigger an
 #'   error if supplied.
 #'
@@ -243,16 +250,16 @@ print.eigvals = function(x, digits = 2, ...) {
 #' (Vexp) and the cumulative percentage of variance explained (Cvexp).
 #'
 #' @param object An object of class \code{eigvals}, as returned by
-#'   \code{\link{eigvals}()}.
+#'   \code{\link{eigvals}()}. #input
 #' @param cols \code{[NULL]} An integer vector of eigenvalue indices or
 #'   \code{NULL}. Use \code{NULL} for all eigenvalues. A single integer \code{k}
-#'   selects the first \code{k} eigenvalues.
+#'   selects the first \code{k} eigenvalues. #components
 #' @param digits \code{[1]} An integer scalar. Number of decimal places of the
-#'   percentages. Eigenvalues are shown with one decimal.
+#'   percentages. Eigenvalues are shown with one decimal. #format
 #' @param return_table \code{[FALSE]} A logical value. If \code{TRUE}, return
-#'   the numeric table (proportions, not percentages).
+#'   the numeric table (proportions, not percentages). #output
 #' @param print_table \code{[TRUE]} A logical value. If \code{TRUE}, print the
-#'   formatted table.
+#'   formatted table. #output
 #' @param ... Further arguments. These are currently unused and trigger an
 #'   error if supplied.
 #'

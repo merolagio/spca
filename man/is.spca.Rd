@@ -7,7 +7,7 @@
 is.spca(x)
 }
 \arguments{
-\item{x}{An object to test.}
+\item{x}{An object to test. #input}
 }
 \value{
 A logical value. Returns \code{TRUE} if \code{x} has class

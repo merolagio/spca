@@ -4,51 +4,51 @@
 #' objects side by side. For the meaning of each summary statistic, see
 #' \code{\link{summary.spca}}. Tables and plots can optionally be returned.
 #'
-#' @param obj_list A list of two or more \code{spca} objects.
+#' @param obj_list A list of two or more \code{spca} objects. #input
 #' @param n_comps \code{[NULL]} An integer scalar or \code{NULL}. Number of
 #'   components to compare. If \code{NULL}, the minimum number of available
-#'   components across objects is used.
+#'   components across objects is used. #components
 #' @param contributions \code{[TRUE]} A logical value. If \code{TRUE}, compare
-#'   percentage contributions; otherwise, compare weights.
+#'   percentage contributions; otherwise, compare weights. #weights
 #' @param only_nonzero \code{[TRUE]} A logical value. If \code{TRUE}, only
 #'   variables with at least one nonzero weight or contribution are plotted or
-#'   printed.
+#'   printed. #sparsity #weights
 #' @param variable_groups \code{[NULL]} Optional variable grouping. Can be a
 #'   list of indices, a vector, or a factor with one entry per variable. Used to
-#'   draw vertical group-separating lines in the weights plot.
+#'   draw vertical group-separating lines in the weights plot. #groups
 #' @param plot_weights \code{[TRUE]} A logical value. If \code{TRUE}, plot the
-#'   weights or contributions.
+#'   weights or contributions. #weights #plot
 #' @param plot_type \code{["bars"]} A character vector. Values starting with
 #'   \code{"b"} use bars; values starting with \code{"p"} use points. Other
-#'   values default to bars.
+#'   values default to bars. #plot
 #' @param methods_names \code{[NULL]} An optional character vector with one
 #'   label per object. Explicit labels take precedence. If \code{NULL}, use
 #'   \code{names(obj_list)}. Unnamed or missing entries receive positional
 #'   labels such as \code{M1} or \code{M2}. These labels appear in the plot and,
-#'   when \code{col_short_names = FALSE}, in the table column names.
+#'   when \code{col_short_names = FALSE}, in the table column names. #labels
 #' @param x_axis_var_names \code{[FALSE]} A logical value. If \code{TRUE}, show
-#'   variable names on the x axis of the weights plot.
+#'   variable names on the x axis of the weights plot. #labels
 #' @param col_grouplines \code{["black"]} A character scalar. Color of the
-#'   vertical group lines.
+#'   vertical group lines. #groups #colours
 #' @param color_scale \code{["ggplot"]} A character vector. Color palette for
 #'   bar plots. Accepted values are \code{"ggplot"}, \code{"cbb"},
-#'   \code{"printsafe"}, and \code{"bw"}.
+#'   \code{"printsafe"}, and \code{"bw"}. #colours
 #' @param col_short_names \code{[TRUE]} A logical value. If \code{TRUE}, use
 #'   short component names such as \code{C1.M1}; otherwise, use names such as
-#'   \code{C1.object_name}.
+#'   \code{C1.object_name}. #labels #format
 #' @param print_tables \code{[TRUE]} A logical value. If \code{FALSE}, suppress
 #'   all table printing. Takes priority over \code{print_weights} and
-#'   \code{print_summary}.
+#'   \code{print_summary}. #output
 #' @param print_weights \code{[FALSE]} A logical value. If \code{TRUE}, print
-#'   the weights or contributions table.
+#'   the weights or contributions table. #weights #output
 #' @param print_summary \code{[TRUE]} A logical value. If \code{TRUE}, print the
-#'   summary statistics table when \code{print_tables = TRUE}.
+#'   summary statistics table when \code{print_tables = TRUE}. #output
 #' @param show_plot \code{[TRUE]} A logical value. If \code{TRUE}, show the
-#'   weights or contributions plot.
+#'   weights or contributions plot. #plot #output
 #' @param return_tables \code{[FALSE]} A logical value. If \code{TRUE}, return
-#'   the weights or contributions matrix and the raw summary matrix.
+#'   the weights or contributions matrix and the raw summary matrix. #output
 #' @param return_plot \code{[FALSE]} A logical value. If \code{TRUE}, return the
-#'   weights or contributions plot.
+#'   weights or contributions plot. #plot #output
 #'
 #' @return Invisibly returns \code{NULL} by default. If
 #'   \code{return_tables = TRUE}, returns a list containing the comparison

@@ -29,26 +29,27 @@ show_weights(
 \method{show_weights}{pca}(object, ...)
 }
 \arguments{
-\item{object}{An object of class \code{pca} or \code{spca}.}
+\item{object}{An object of class \code{pca} or \code{spca}. #input}
 
 \item{cols}{\code{[NULL]} An integer vector selecting components. If a single
 positive integer is supplied, components \code{1:cols} are included. If
-\code{NULL}, all components are included.}
+\code{NULL}, all components are included. #components}
 
 \item{contribution}{\code{[TRUE]} A logical value. If \code{TRUE}, show
-unit-L1 contributions; otherwise, show the original nonzero weights.}
+unit-L1 contributions; otherwise, show the original nonzero weights.
+#weights}
 
 \item{print_list}{\code{[TRUE]} A logical value indicating whether to print
-the result.}
+the result. #output}
 
 \item{return_list}{\code{[FALSE]} A logical value indicating whether to
-return the result.}
+return the result. #output}
 
 \item{...}{Additional arguments reserved for S3 method compatibility.}
 
 \item{spca_obj}{\code{[NULL]} Deprecated alias for \code{object}. Supply only
 one of \code{object} and \code{spca_obj}. Using the old argument name
-issues a warning.}
+issues a warning. #input}
 }
 \value{
 The selected weights or contributions when requested; otherwise
