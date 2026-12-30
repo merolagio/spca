@@ -63,7 +63,7 @@ holzinger_scales
 ```
 
 ### PCA diagnostics
-Running PCA is not a requirement, however for small datasets, it is useful to inspect the dense solutions and choose the number of components to retain. 
+Running PCA is not a requirement, however, for small datasets, it is useful to inspect the dense solutions and choose the number of components to retain. 
 ```{r eigval, message = FALSE, warning = FALSE, fig.show = "hold", out.width = "47%", fig.width = 8, fig.height = 4}
 show_argument(eigvals, group = "show_groups")
 show_argument(eigvals, group = "plot")
@@ -89,7 +89,7 @@ cumulative variance explained (RCVEXP) by the sPCs, relative to that explained b
 - `var_selection` which variable selection to use "forward" [default], "stepwise", or "backward"). 
 
 
-See the `spca` help for details on these and more parameters.
+See the `spca` help for details on these and more parameters. Or call `show_argument(pca, group  = "show_groups")` and take it from there.
 
 **The following command** computes four sPCs with default settings: `alpha = 0.95`, `var_selection = forward`, `method = "c"` that selects the `cSPCA` method. Hence, we expect each sPC to yield at least 95% cumulative VEXP, allowing some very mild correlation between sPCs.
 ```{r run_spca, message = FALSE, warning = FALSE}

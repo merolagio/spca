@@ -63,7 +63,7 @@ holzinger_scales
 ```
 
 ### PCA diagnostics
-Running PCA is not a requirement, however for small datasets, it is useful to inspect the dense solutions and choose the number of components to retain. 
+Running PCA is not a requirement, however, for small datasets, it is useful to inspect the dense solutions and choose the number of components to retain. 
 ```{r eigval, message = FALSE, warning = FALSE, fig.show = "hold", out.width = "47%", fig.width = 8, fig.height = 4}
 show_argument(eigvals, group = "show_groups")
 show_argument(eigvals, group = "plot")

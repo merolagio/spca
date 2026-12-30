@@ -91,7 +91,7 @@ holzinger_scales
 
 ### PCA diagnostics
 
-Running PCA is not a requirement, however for small datasets, it is
+Running PCA is not a requirement, however, for small datasets, it is
 useful to inspect the dense solutions and choose the number of
 components to retain.
 
@@ -149,7 +149,8 @@ Important parameters in the `spca()` function are:
 - `var_selection` which variable selection to use “forward” \[default\],
   “stepwise”, or “backward”).
 
-See the `spca` help for details on these and more parameters.
+See the `spca` help for details on these and more parameters. Or call
+`show_argument(pca, group  = "show_groups")` and take it from there.
 
 **The following command** computes four sPCs with default settings:
 `alpha = 0.95`, `var_selection = forward`, `method = "c"` that selects
