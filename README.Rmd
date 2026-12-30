@@ -25,7 +25,7 @@ devtools::load_all(".")
 [![Project Status: Active](https://img.shields.io/badge/status-active-success.svg)](https://github.com/merolagio/spca)
 <!-- badges: end -->
 
-**Revamped version using Spectra libraries for truncated eigendecomposition**
+**Revamped version 2 using Spectra libraries for truncated eigendecomposition**
 
 This package contains functions to compute, visualize and compare Least Squares Sparse Principal Components Analysis (LS-SPCA). Differently from other *conventional* SPCA methods, LS-SPCA provides a close approximation to the PCs, thus something like PCA with sparse weights. 
 
@@ -62,14 +62,21 @@ data(holzinger_scales)
 holzinger_scales
 ```
 
-### Preliminary PCA
-Running PCA is not a requirement, however for small datasets, it can be useful to inspect the dense solutions. 
-```{r pca_checks, message = FALSE, warning = FALSE, fig.show="hold", out.width="47%", fig.width=4, fig.height=4}
-ho_pca = pca(holzinger, screeplot =  TRUE, qq_plot = TRUE)
-summary(ho_pca, cols = 10)
+### PCA diagnostics
+Running PCA is not a requirement, however for small datasets, it is useful to inspect the dense solutions and choose the number of components to retain. 
+```{r eigval, message = FALSE, warning = FALSE, fig.show = "hold", out.width = "47%", fig.width = 8, fig.height = 4}
+show_argument(eigvals, group = "show_groups")
+show_argument(eigvals, group = "plot")
+eigvals(holzinger, qq_plot = TRUE, combine_plots = TRUE)
 ```
 
-The screeplot would call for four components while the qqplot indicates three. We can settle for 4 components, ucknowledging that the fourth PC may be explaining mainly noise.
+The screeplot would call for four components while the qqplot indicates three. We settle for 4 components, acknowledging that the fourth PC may be explaining mainly noise.
+
+### Preliminary PCA
+```{r pca_checks, message = FALSE, warning = FALSE}
+ho_pca = pca(holzinger, n_comps = 4)
+summary(ho_pca)
+```
 
 ### Compute the sparse weights
 Important parameters in the `spca()` function are: 

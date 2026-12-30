@@ -17,7 +17,7 @@ maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lif
 Active](https://img.shields.io/badge/status-active-success.svg)](https://github.com/merolagio/spca)
 <!-- badges: end -->
 
-**Revamped version using Spectra libraries for truncated
+**Revamped version 2 using Spectra libraries for truncated
 eigendecomposition**
 
 This package contains functions to compute, visualize and compare Least
@@ -68,8 +68,8 @@ methods include `show_weights()`, which displays nonzero weights or
 contributions; `show_correlations()`, which displays correlations among
 sPCs and between sPCs and the corresponding PCs; and `change_sign()`,
 which changes the signs of selected components and their associated
-quantities. The function `diagnostic_plot()` produces
-diagnostic plots from an object returned by `pca()`.
+quantities. The function `diagnostic_plot()` produces diagnostic plots
+from an object returned by `pca()`.
 
 ## Example
 
@@ -89,25 +89,50 @@ holzinger_scales
 #> Levels: SPL VBL SPD MTH
 ```
 
-### Preliminary PCA
+### PCA diagnostics
 
-Running PCA is not a requirement, however for small datasets, it can be
-useful to inspect the dense solutions.
+Running PCA is not a requirement, however for small datasets, it is
+useful to inspect the dense solutions and choose the number of
+components to retain.
 
 ``` r
-ho_pca = pca(holzinger, screeplot =  TRUE, qq_plot = TRUE)
-summary(ho_pca, cols = 10)
-#>         PC1   PC2   PC3   PC4   PC5   PC6   PC7   PC8   PC9  PC10
-#> Vexp  40.2% 13.7% 10.6%  6.4%  5.6%  5.1%  4.3%  3.9%  3.2%  2.6%
-#> Cvexp 40.2% 53.9% 64.5% 70.9% 76.5% 81.6% 85.9% 89.8% 93.0% 95.6%
-#> Card     12    12    12    12    12    12    12    12    12    12
+show_argument(eigvals, group = "show_groups")
+#> components: neigen_toplot
+#> input: M
+#> output: print_vexp
+#> pca_diagnostics: screeplot, qq_plot, n_obs, neigen_toplot, cor, common_var, combine_plots
+#> plot: screeplot, qq_plot, combine_plots
+#> preprocessing: center_data, scale_data
+#> vexp: print_vexp
+show_argument(eigvals, group = "plot")
+#> screeplot = TRUE 
+#>   A logical value. If TRUE, produce a scree plot with diagnostic_plot.
+#> qq_plot = FALSE 
+#>   A logical value. If TRUE, produce a Wachter qq-plot with
+#>   diagnostic_plot.
+#> combine_plots = FALSE 
+#>   Combine the scree and QQ plots side by side. Both plots must be
+#>   enabled. Otherwise a warning is issued and only enabled plots are
+#>   shown.
+eigvals(holzinger, qq_plot = TRUE, combine_plots = TRUE)
 ```
 
-<img src="man/figures/README-pca_checks-1.png" alt="" width="47%" /><img src="man/figures/README-pca_checks-2.png" alt="" width="47%" />
+<img src="man/figures/README-eigval-1.png" alt="" width="47%" />
 
 The screeplot would call for four components while the qqplot indicates
-three. We can settle for 4 components, ucknowledging that the fourth PC
-may be explaining mainly noise.
+three. We settle for 4 components, acknowledging that the fourth PC may
+be explaining mainly noise.
+
+### Preliminary PCA
+
+``` r
+ho_pca = pca(holzinger, n_comps = 4)
+summary(ho_pca)
+#>         PC1   PC2   PC3   PC4
+#> Vexp  40.2% 13.7% 10.6%  6.4%
+#> Cvexp 40.2% 53.9% 64.5% 70.9%
+#> Card     12    12    12    12
+```
 
 ### Compute the sparse weights
 
@@ -145,29 +170,29 @@ the weights scaled to have sum of their absolute values equal to 1.
 ho_spca # print
 #> Percentage contributions
 #>         sPC1   sPC2   sPC3   sPC4
-#> V1     11.9%               -43.9%
-#> V2                   31.4%  21.3%
+#> V1     11.9%                43.9%
+#> V2                   31.4% -21.3%
 #> V3     14.2%         23.0%       
 #> V4           -21.6%              
 #> V5     19.6%        -29.7%       
 #> V6           -22.3%              
-#> V7     12.2%  27.5% -15.9%  10.6%
+#> V7     12.2%  27.5% -15.9% -10.6%
 #> V8            28.6%              
 #> V9     12.3%                     
-#> V10    13.7%                24.3%
+#> V10    13.7%               -24.3%
 #> V12    16.1%                     
 #>        -----  -----  -----  -----
 #> Cvexp  38.6%  51.5%  61.4%  67.5%
 #> 
 
 summary(ho_spca, cor_with_pc = TRUE)
-#>          sPC1   sPC2   sPC3   sPC4
-#> Vexp    38.6%  12.9%   9.9%   6.1%
-#> Cvexp   38.6%  51.5%  61.4%  67.5%
-#> Rvexp   96.0%  94.5%  93.5%  95.3%
-#> Rcvexp  96.0%  95.6%  95.3%  95.3%
-#> Card        7      4      4      4
-#> r       0.978  0.946  0.925 -0.762
+#>         sPC1  sPC2  sPC3  sPC4
+#> Vexp   38.6% 12.9%  9.9%  6.1%
+#> Cvexp  38.6% 51.5% 61.4% 67.5%
+#> Rvexp  96.0% 94.5% 93.5% 95.3%
+#> Rcvexp 96.0% 95.6% 95.3% 95.3%
+#> Card       7     4     4     4
+#> r      0.978 0.946 0.925 0.762
 
 plot(ho_spca, plot_type = "bar")
 ```
@@ -179,12 +204,12 @@ plot(ho_spca, plot_type = "bar")
 #sPCs correlation
 show_correlations(ho_spca)
 #>         sPC1  sPC2  sPC3  sPC4
-#> sPC1    1.00 -0.01 -0.03  0.02
-#> sPC2   -0.01  1.00 -0.08  0.10
-#> sPC3   -0.03 -0.08  1.00  0.06
-#> sPC4    0.02  0.10  0.06  1.00
+#> sPC1    1.00 -0.01 -0.03 -0.02
+#> sPC2   -0.01  1.00 -0.08 -0.10
+#> sPC3   -0.03 -0.08  1.00 -0.06
+#> sPC4   -0.02 -0.10 -0.06  1.00
 #>        ----- ----- ----- -----
-#> sPC-PC  0.98  0.95  0.92 -0.76
+#> sPC-PC  0.98  0.95  0.92  0.76
 ```
 
 The sparse weights can be compared to the full PCA weights with
@@ -245,10 +270,10 @@ plot(ho_spca, plot_type = "bars", variable_groups = holzinger_scales, controls =
 
 aggregate_by_group(ho_spca, variable_groups = holzinger_scales)
 #>      sPC1   sPC2   sPC3   sPC4
-#> SPL 26.0%         54.4% -22.6%
+#> SPL 26.0%         54.4%  22.6%
 #> VBL 19.6% -43.9% -29.7%       
-#> SPD 24.6%  56.1% -15.9%  10.6%
-#> MTH 29.8%                24.3%
+#> SPD 24.6%  56.1% -15.9% -10.6%
+#> MTH 29.8%               -24.3%
 ```
 
 ## Comparison of two or more spca solutions

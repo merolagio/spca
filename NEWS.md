@@ -1,25 +1,27 @@
-
 # spca 2.0.0 (changes from spca 1.1.6)
 - MAJOR REDESIGN
 - **replaced the power method with Spectra truncated eigendecomposition**
    (via RSpectra headers, `LinkingTo: RSpectra`); made it the default in
    `spca()` (`pm_weights`, `pm_varsel`) and `pca()` (`pm`). Dense
-   eigendecomposition still available with `pm* = FALSE`
+   eigendecomposition still available with `pm* = FALSE`.
 - variable selection uses dense eigendecomposition for small subsets
-   (< 25 variables), Spectra for larger ones
+   (< 25 variables), Spectra for larger ones.
 - `eps_pm*` and `maxiter_pm*` arguments kept for compatibility but ignored
 - `pca()` computes only the `n_comps` leading eigenpairs; for data matrices
-   the cross product is not formed
+   the cross product is not formed.
 - **added function `eigvals()`**: it computes all eigenvalues only, 
     returns `vexp` and `cvexp`, and, optionally, scree-plot and qq-plot; 
     new class `eigvals` with `scree_plot()` and `mp_qqplot()` methods
 - `scree_plot()` warns and `mp_qqplot()` stops when a `pca` object holds
-   only the leading eigenvalues
+   only the leading eigenvalues.
 -  created new method `diagnostic_plot` for classes `eigvals` and `pca` that
      produces screeplot and qqplot. Optionally merges the plots into one
-     using `patchwork`.
+     using `patchwork`. combined plots are available also from `eigvals()` and `pca()`.
+- Added the `show_argument()` S3 generic to display documentation for individual 
+   arguments or groups of related arguments, and their values in fitted objects. 
+   Methods are available for `function`, `spca`, `pca` and `eigvals` objects.
 - Added optional `fixed_cardinality` to `spca()` for forward selection with
-  a common or component-specific number of variables. The default is unchanged.
+    a common or component-specific number of variables. The default is unchanged.
 - data matrices: covariance computed as X'X/(n - 1); `eigenvalues` and
    `tot_var` are now on the covariance/correlation scale
 - `spca()` returns lists with weights and indices in the order they were
